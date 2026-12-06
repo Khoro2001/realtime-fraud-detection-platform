@@ -1,0 +1,19 @@
+# A lean Argo CD: the application controller, repo server and API server.
+dex: { enabled: false }
+notifications: { enabled: false }
+applicationSet: { replicas: 0 }
+configs:
+  cm:
+    timeout.reconciliation: 15s           # look for new commits every 15 seconds
+    timeout.reconciliation.jitter: 0s
+    kustomize.buildOptions: --load-restrictor LoadRestrictionsNone
+  params:
+    server.insecure: true
+controller:
+  resources: { requests: { cpu: 100m, memory: 256Mi } }
+repoServer:
+  resources: { requests: { cpu: 100m, memory: 128Mi } }
+server:
+  resources: { requests: { cpu: 50m, memory: 64Mi } }
+redis:
+  resources: { requests: { cpu: 50m, memory: 64Mi } }

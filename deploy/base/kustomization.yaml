@@ -1,0 +1,21 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - namespace.yaml
+  - kafka.yaml
+  - redis.yaml
+  - warehouse.yaml
+  - apps.yaml
+  - trainer.yaml
+  - rbac.yaml
+  - scaling.yaml
+  - monitoring.yaml
+  - platform-policies.yaml
+configMapGenerator:
+  - name: warehouse-init
+    namespace: fraud
+    files:
+      - 01_schema.sql=../../sql/01_schema.sql
+      - 02_marts.sql=../../sql/02_marts.sql
+      - 03_security.sql=../../sql/03_security.sql
+      - 04_passwords.sh=warehouse-passwords.sh

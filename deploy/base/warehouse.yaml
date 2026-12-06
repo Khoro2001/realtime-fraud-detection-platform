@@ -1,0 +1,44 @@
+# The fraud warehouse (PostgreSQL 16). Schema, marts and roles are applied on first start.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: warehouse, namespace: fraud }
+spec:
+  serviceName: warehouse
+  replicas: 1
+  selector: { matchLabels: { app: warehouse } }
+  template:
+    metadata: { labels: { app: warehouse } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 70, runAsGroup: 70, fsGroup: 70, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: postgres
+          image: postgres:16-alpine
+          env:
+            - { name: POSTGRES_DB, value: fraud }
+            - { name: POSTGRES_USER, value: postgres }
+            - { name: POSTGRES_PASSWORD, valueFrom: { secretKeyRef: { name: fraud-secrets, key: postgres-password } } }
+            - { name: PIPELINE_PASSWORD, valueFrom: { secretKeyRef: { name: fraud-secrets, key: pipeline-password } } }
+            - { name: ANALYST_PASSWORD, valueFrom: { secretKeyRef: { name: fraud-secrets, key: analyst-password } } }
+            - { name: PGDATA, value: /var/lib/postgresql/data/pgdata }
+          ports: [{ containerPort: 5432 }]
+          readinessProbe: { exec: { command: [pg_isready, -U, postgres, -d, fraud] }, periodSeconds: 5 }
+          livenessProbe: { exec: { command: [pg_isready, -U, postgres] }, initialDelaySeconds: 30, periodSeconds: 20 }
+          resources:
+            requests: { cpu: 250m, memory: 512Mi }
+            limits: { cpu: "1", memory: 1Gi }
+          securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] } }
+          volumeMounts:
+            - { name: data, mountPath: /var/lib/postgresql/data }
+            - { name: run, mountPath: /var/run/postgresql }
+            - { name: init, mountPath: /docker-entrypoint-initdb.d }
+      volumes:
+        - { name: data, emptyDir: {} }
+        - { name: run, emptyDir: {} }
+        - { name: init, configMap: { name: warehouse-init } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: warehouse, namespace: fraud }
+spec:
+  selector: { app: warehouse }
+  ports: [{ port: 5432 }]

@@ -1,0 +1,10 @@
+.git
+tests
+docs
+data
+evidence
+powerbi
+deploy
+infra
+gate
+**/__pycache__

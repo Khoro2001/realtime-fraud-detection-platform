@@ -1,0 +1,200 @@
+name: Fraud platform CI/CD
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["evidence/**", "docs/**", "data/**", "powerbi/**", "README.md", "deploy/overlays/production/model/**"]
+  pull_request:
+  schedule:
+    - cron: "23 3 * * 1"      # weekly: re-prove that the platform still learns and deploys on its own
+  workflow_dispatch: {}
+permissions:
+  contents: read
+concurrency:
+  group: fraud-${{ github.ref }}
+  cancel-in-progress: false
+env:
+  CLUSTER: fraud-platform
+  IMAGE: ghcr.io/khoro2001/realtime-fraud-detection-platform/fraud-app
+
+jobs:
+  # 1. Fast checks -----------------------------------------------------------------------------------
+  checks:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env: { POSTGRES_PASSWORD: postgres }
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: pip }
+      - name: Unit and warehouse tests
+        env: { TEST_PG_ADMIN: "host=localhost user=postgres password=postgres" }
+        run: |
+          pip install -r requirements-dev.txt
+          python -m pytest -q tests
+      - uses: hashicorp/setup-terraform@v3
+      - name: Terraform format and validate
+        working-directory: infra/terraform
+        run: terraform fmt -check -recursive && terraform init -backend=false -input=false && terraform validate
+      - name: Render and validate the Kubernetes manifests
+        run: |
+          curl -sSL https://github.com/yannh/kubeconform/releases/download/v0.6.7/kubeconform-linux-amd64.tar.gz | tar xz
+          for env in gate production; do
+            kubectl kustomize --load-restrictor LoadRestrictionsNone deploy/overlays/$env > $env.yaml
+            ./kubeconform -strict -summary -ignore-missing-schemas $env.yaml
+          done
+      - name: Scan infrastructure code for misconfigurations
+        run: docker run --rm -v "$PWD":/src aquasec/trivy:0.57.1 config --severity CRITICAL --exit-code 1 /src
+
+  # 2. Build, scan and describe the image ------------------------------------------------------------
+  build:
+    needs: checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: docker build --provenance=false --sbom=false -t $IMAGE:${GITHUB_SHA::12} .
+      - name: Scan for known vulnerabilities (fail on fixable critical/high)
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.57.1 image \
+            --severity CRITICAL,HIGH --ignore-unfixed --exit-code 1 --no-progress $IMAGE:${GITHUB_SHA::12}
+      - name: Software bill of materials
+        run: |
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock anchore/syft:v1.18.1 \
+            $IMAGE:${GITHUB_SHA::12} -o spdx-json > fraud-app.spdx.json
+      - run: docker save $IMAGE:${GITHUB_SHA::12} -o image.tar
+      - uses: actions/upload-artifact@v4
+        with: { name: image, path: image.tar, retention-days: 3 }
+      - uses: actions/upload-artifact@v4
+        with: { name: sbom, path: fraud-app.spdx.json }
+
+  # 3. Release gate: the whole platform from Git, learning on its own ---------------------------------
+  gate:
+    needs: build
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    permissions:
+      contents: write          # the trainer commits promoted models to the gate branch
+    env:
+      GATE_BRANCH: gate/run-${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: hashicorp/setup-terraform@v3
+        with: { terraform_wrapper: false }
+      - uses: actions/download-artifact@v4
+        with: { name: image }
+      - name: Build the platform with Terraform (cluster, monitoring, Argo CD)
+        working-directory: infra/terraform
+        run: terraform init -input=false && terraform apply -auto-approve -input=false
+      - name: Load the image into the cluster
+        run: |
+          docker load -i image.tar
+          for node in $(docker ps --filter "label=io.x-k8s.kind.cluster=$CLUSTER" --format '{{.Names}}'); do
+            docker save $IMAGE:${GITHUB_SHA::12} | docker exec -i "$node" ctr --namespace=k8s.io images import --digests -
+          done
+      - name: Apply the self-healing platform's admission policies
+        run: |
+          ref=$(grep -A2 'variable "platform_ref"' infra/terraform/variables.tf | grep default | cut -d'"' -f2)
+          curl -sSfL https://raw.githubusercontent.com/Khoro2001/self-healing-store-platform/$ref/k8s/policies/admission-policies.yaml \
+            | grep -v '^#' | kubectl apply -f -
+      - name: Create the gate branch that Argo CD will follow
+        run: |
+          git push origin HEAD:refs/heads/$GATE_BRANCH
+      - name: Secrets and GitOps target (never stored in Git)
+        run: |
+          kubectl apply -f deploy/base/namespace.yaml
+          echo "POSTGRES_PASSWORD=$(openssl rand -hex 16)" >> $GITHUB_ENV
+          echo "CONTROL_TOKEN=$(openssl rand -hex 16)" >> $GITHUB_ENV
+          source $GITHUB_ENV
+          kubectl create secret generic fraud-secrets -n fraud \
+            --from-literal=postgres-password=$POSTGRES_PASSWORD \
+            --from-literal=pipeline-password=$(openssl rand -hex 16) \
+            --from-literal=analyst-password=$(openssl rand -hex 16) \
+            --from-literal=control-token=$CONTROL_TOKEN \
+            --from-literal=gitops-token=${{ secrets.GITHUB_TOKEN }} \
+            ${{ secrets.ANTHROPIC_API_KEY != '' && format('--from-literal=anthropic-api-key={0}', secrets.ANTHROPIC_API_KEY) || '' }}
+          kubectl create configmap gitops-target -n fraud \
+            --from-literal=repo=$GITHUB_REPOSITORY --from-literal=branch=$GATE_BRANCH \
+            --from-literal=path=deploy/overlays/gate/model
+      - name: Hand the platform to Argo CD
+        run: |
+          pip install pyyaml==6.0.4
+          python - <<'PY'
+          import os, yaml
+          app = yaml.safe_load(open("deploy/argocd/application.yaml"))
+          src = app["spec"]["source"]
+          src["targetRevision"] = os.environ["GATE_BRANCH"]
+          src["path"] = "deploy/overlays/gate"
+          src["kustomize"] = {"images": [f"fraud-app={os.environ['IMAGE']}:{os.environ['GITHUB_SHA'][:12]}"]}
+          yaml.safe_dump(app, open("app.yaml", "w"), sort_keys=False)
+          PY
+          cat app.yaml
+          kubectl apply -f app.yaml
+      - name: Run the release gate
+        run: |
+          pip install httpx==0.29.0 "psycopg[binary]==3.3.9"
+          python gate/run_gate.py
+      - name: Diagnostics on failure
+        if: failure()
+        run: |
+          kubectl get application -n argocd fraud-platform -o yaml | tail -60 || true
+          kubectl get all,events -n fraud || true
+          for d in simulator scorer processor labeler monitor analyst; do echo "== $d"; kubectl logs -n fraud deploy/$d --tail=60 || true; done
+          kubectl logs -n fraud -l app=trainer --tail=100 || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidence
+          path: |
+            evidence/
+            data/
+      - name: Publish evidence and promote the model to production
+        if: always() && github.ref == 'refs/heads/main' && hashFiles('evidence/latest.json') != ''
+        run: |
+          git config user.name "Khoro2001"
+          git config user.email "Khoro2001@users.noreply.github.com"
+          if [ -f evidence/promoted_model.txt ] && [ "${{ job.status }}" = "success" ]; then
+            git fetch origin $GATE_BRANCH
+            git checkout origin/$GATE_BRANCH -- deploy/overlays/gate/model
+            cp deploy/overlays/gate/model/* deploy/overlays/production/model/
+            git checkout HEAD -- deploy/overlays/gate/model   # the gate always starts from the baseline
+            git add deploy/overlays/production/model
+          fi
+          git add evidence data
+          git diff --cached --quiet || (git commit -m "Release gate evidence and production model ($(date -u +%Y-%m-%d))" \
+            && git pull --rebase && git push)
+      - name: Remove the gate branch
+        if: always()
+        run: git push origin --delete $GATE_BRANCH || true
+
+  # 4. Only an image that passed the gate is published, signed and attested ---------------------------
+  release:
+    needs: gate
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: image }
+      - uses: actions/download-artifact@v4
+        with: { name: sbom }
+      - uses: sigstore/cosign-installer@v3
+      - name: Push, sign and attest
+        run: |
+          docker load -i image.tar
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker push --platform linux/amd64 $IMAGE:${GITHUB_SHA::12} | tee push.log
+          sha=$(grep -o 'digest: sha256:[a-f0-9]*' push.log | tail -1 | cut -d' ' -f2)
+          test -n "$sha"
+          cosign sign --yes "$IMAGE@$sha"
+          cosign attest --yes --type spdxjson --predicate fraud-app.spdx.json "$IMAGE@$sha"

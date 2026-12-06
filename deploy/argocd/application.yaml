@@ -1,0 +1,20 @@
+# The fraud platform as an Argo CD application: whatever is committed under the overlay is what runs.
+# The release gate deploys a copy that tracks its own temporary branch (overlays/gate).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: fraud-platform
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Khoro2001/realtime-fraud-detection-platform.git
+    targetRevision: main
+    path: deploy/overlays/production
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: fraud
+  syncPolicy:
+    automated: { prune: true, selfHeal: true }
+    syncOptions: [CreateNamespace=false, ServerSideApply=true]
+    retry: { limit: 10, backoff: { duration: 10s, factor: 2, maxDuration: 2m } }

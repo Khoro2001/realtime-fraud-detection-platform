@@ -1,0 +1,14 @@
+confluent-kafka==2.16.2
+fastapi==0.165.2
+starlette==1.7.0
+uvicorn==0.54.0
+httpx==0.29.0
+kubernetes==37.0.3
+lightgbm==4.7.0
+numpy==2.5.3
+pandas==3.0.5
+prometheus-client==0.26.0
+psycopg[binary]==3.3.9
+redis==5.2.1
+scikit-learn==1.9.1
+sqlglot==30.38.0

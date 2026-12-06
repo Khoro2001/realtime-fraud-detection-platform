@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+data/paysim/
+.terraform/
+*.tfstate*
+.terraform.lock.hcl
+image.tar
+app.yaml

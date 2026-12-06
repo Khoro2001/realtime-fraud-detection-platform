@@ -1,0 +1,31 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata: { name: fraud-platform, namespace: fraud }
+spec:
+  selector: { matchLabels: { part-of: fraud-platform } }
+  podMetricsEndpoints:
+    - { targetPort: 9100, path: /, interval: 5s }
+    - { targetPort: 8000, path: /metrics/, interval: 5s }
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata: { name: fraud-alerts, namespace: fraud }
+spec:
+  groups:
+    - name: fraud
+      rules:
+        - alert: FraudModelRecallLow
+          expr: fraud_model_recall < 0.6
+          for: 30s
+          labels: { severity: warning }
+          annotations: { summary: "The live fraud model is catching {{ $value | humanizePercentage }} of confirmed fraud" }
+        - alert: FraudDecisionSlow
+          expr: histogram_quantile(0.99, sum(rate(processor_decision_seconds_bucket[1m])) by (le)) > 0.25
+          for: 1m
+          labels: { severity: warning }
+          annotations: { summary: "p99 time to a fraud decision is {{ $value }}s" }
+        - alert: FraudScoringErrors
+          expr: sum(rate(scorer_decisions_total[1m])) == 0 and sum(rate(processor_payments_total[1m])) > 0
+          for: 1m
+          labels: { severity: critical }
+          annotations: { summary: "Payments are flowing but nothing is being scored" }

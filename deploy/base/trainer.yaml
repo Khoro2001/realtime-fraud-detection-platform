@@ -1,0 +1,37 @@
+# Training runs on demand: the drift monitor starts a Job from this template (it never runs on a timer).
+apiVersion: batch/v1
+kind: CronJob
+metadata: { name: trainer, namespace: fraud }
+spec:
+  schedule: "0 3 * * *"
+  suspend: true
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      ttlSecondsAfterFinished: 3600
+      template:
+        metadata: { labels: { app: trainer, part-of: fraud-platform } }
+        spec:
+          restartPolicy: Never
+          securityContext: { runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001, seccompProfile: { type: RuntimeDefault } }
+          containers:
+            - name: trainer
+              image: fraud-app
+              command: [python, -m, services.trainer]
+              env:
+                - { name: PGHOST, value: warehouse.fraud.svc.cluster.local }
+                - { name: PIPELINE_PASSWORD, valueFrom: { secretKeyRef: { name: fraud-secrets, key: pipeline-password } } }
+                - { name: GITOPS_REPO, valueFrom: { configMapKeyRef: { name: gitops-target, key: repo, optional: true } } }
+                - { name: GITOPS_BRANCH, valueFrom: { configMapKeyRef: { name: gitops-target, key: branch, optional: true } } }
+                - { name: GITOPS_PATH, valueFrom: { configMapKeyRef: { name: gitops-target, key: path, optional: true } } }
+                - { name: GITOPS_TOKEN, valueFrom: { secretKeyRef: { name: fraud-secrets, key: gitops-token, optional: true } } }
+              resources:
+                requests: { cpu: 500m, memory: 768Mi }
+                limits: { cpu: "2", memory: 1536Mi }
+              securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] }, readOnlyRootFilesystem: true }
+              volumeMounts:
+                - { name: tmp, mountPath: /tmp }
+                - { name: model, mountPath: /model, readOnly: true }
+          volumes:
+            - { name: tmp, emptyDir: {} }
+            - { name: model, configMap: { name: fraud-model } }

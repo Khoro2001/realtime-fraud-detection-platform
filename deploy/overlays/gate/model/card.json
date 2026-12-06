@@ -1,0 +1,75 @@
+{
+  "version": "v1-baseline",
+  "algorithm": "LightGBM gradient-boosted trees",
+  "features": [
+    "type_code",
+    "amount_log",
+    "orig_balance_log",
+    "drain_ratio",
+    "orig_age_log",
+    "secs_since_orig_last_log",
+    "orig_tx_2m",
+    "orig_amount_2m_log",
+    "orig_distinct_dest_2m",
+    "orig_tx_10m",
+    "amount_to_orig_avg",
+    "dest_is_merchant",
+    "dest_new_for_orig",
+    "dest_age_log",
+    "dest_in_2m",
+    "dest_distinct_senders_10m",
+    "dest_in_amount_10m_log",
+    "orig_outflow_of_inflow_10m"
+  ],
+  "thresholds": {
+    "block": 0.0075,
+    "review": 0.00027
+  },
+  "policy": {
+    "alert_budget": 0.02,
+    "block_precision_target": 0.9
+  },
+  "training_data": {
+    "payments": 109052,
+    "fraud_payments": 722,
+    "typologies": [
+      "account_takeover"
+    ],
+    "source": "simulated history, PaySim fraud pattern only"
+  },
+  "validation": {
+    "payments": 14549,
+    "fraud_payments": 113,
+    "pr_auc": 0.9982,
+    "roc_auc": 1.0,
+    "recall": 1.0,
+    "precision": 0.3951,
+    "alert_rate": 0.0197,
+    "false_positive_rate": 0.01198,
+    "blocked_recall": 0.9912,
+    "value_recall": 1.0,
+    "recall_by_typology": {
+      "account_takeover": 1.0
+    }
+  },
+  "top_features": [
+    "orig_outflow_of_inflow_10m",
+    "dest_age_log",
+    "orig_tx_10m",
+    "drain_ratio",
+    "secs_since_orig_last_log",
+    "type_code"
+  ],
+  "score_deciles": [
+    2.46e-06,
+    2.97e-06,
+    3.55e-06,
+    4.37e-06,
+    5.6e-06,
+    7.83e-06,
+    1.163e-05,
+    1.789e-05,
+    3.65e-05
+  ],
+  "sha256": "b1b1087cae6ed8a3b43c2e2ef160a7c34de148de79e3643f65f4215a2b7850bb"
+}

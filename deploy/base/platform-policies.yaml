@@ -1,0 +1,19 @@
+# Reuses the self-healing platform's admission policies (github.com/Khoro2001/self-healing-store-platform):
+# every container in this namespace must have CPU/memory limits and a fixed image tag.
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata: { name: fraud-require-limits }
+spec:
+  policyName: shop-require-limits
+  validationActions: [Deny]
+  matchResources:
+    namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: fraud } }
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingAdmissionPolicyBinding
+metadata: { name: fraud-fixed-image-tag }
+spec:
+  policyName: shop-fixed-image-tag
+  validationActions: [Deny]
+  matchResources:
+    namespaceSelector: { matchLabels: { kubernetes.io/metadata.name: fraud } }

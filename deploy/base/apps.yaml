@@ -1,0 +1,210 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: simulator, namespace: fraud, labels: { app: simulator } }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: simulator } }
+  template:
+    metadata: { labels: { app: simulator, part-of: fraud-platform } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: simulator
+          image: fraud-app
+          command: [uvicorn, "services.simulator:app", --host, "0.0.0.0", --port, "8000", --no-access-log]
+          ports: [{ containerPort: 8000, name: http }]
+          env:
+            - { name: KAFKA_BOOTSTRAP, value: "kafka.fraud.svc.cluster.local:9092" }
+            - { name: PGHOST, value: warehouse.fraud.svc.cluster.local }
+            - { name: PIPELINE_PASSWORD, valueFrom: { secretKeyRef: { name: fraud-secrets, key: pipeline-password } } }
+            - { name: RATE_PER_S, value: "60" }
+            - { name: BACKFILL_S, value: "600" }
+            - { name: CONTROL_TOKEN, valueFrom: { secretKeyRef: { name: fraud-secrets, key: control-token } } }
+          readinessProbe: { httpGet: { path: /health, port: 8000 }, periodSeconds: 5 }
+          livenessProbe: { httpGet: { path: /health, port: 8000 }, initialDelaySeconds: 20, periodSeconds: 15 }
+          resources:
+            requests: { cpu: 200m, memory: 384Mi }
+            limits: { cpu: "1", memory: 768Mi }
+          securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] }, readOnlyRootFilesystem: true }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - { name: tmp, emptyDir: {} }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: simulator, namespace: fraud, labels: { app: simulator } }
+spec:
+  selector: { app: simulator }
+  ports: [{ port: 8000, targetPort: 8000, name: http }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: scorer, namespace: fraud, labels: { app: scorer } }
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: scorer } }
+  template:
+    metadata: { labels: { app: scorer, part-of: fraud-platform } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: scorer
+          image: fraud-app
+          command: [uvicorn, "services.scorer:app", --host, "0.0.0.0", --port, "8000", --no-access-log]
+          ports: [{ containerPort: 8000, name: http }]
+          env:
+            - { name: KAFKA_BOOTSTRAP, value: "kafka.fraud.svc.cluster.local:9092" }
+            - { name: PGHOST, value: warehouse.fraud.svc.cluster.local }
+            - { name: PIPELINE_PASSWORD, valueFrom: { secretKeyRef: { name: fraud-secrets, key: pipeline-password } } }
+          readinessProbe: { httpGet: { path: /health, port: 8000 }, periodSeconds: 5 }
+          livenessProbe: { httpGet: { path: /health, port: 8000 }, initialDelaySeconds: 20, periodSeconds: 15 }
+          resources:
+            requests: { cpu: 200m, memory: 256Mi }
+            limits: { cpu: "1", memory: 512Mi }
+          securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] }, readOnlyRootFilesystem: true }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+            - { name: model, mountPath: /model, readOnly: true }
+      volumes:
+        - { name: tmp, emptyDir: {} }
+        - { name: model, configMap: { name: fraud-model } }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: scorer, namespace: fraud, labels: { app: scorer } }
+spec:
+  selector: { app: scorer }
+  ports: [{ port: 8000, targetPort: 8000, name: http }]
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: processor, namespace: fraud, labels: { app: processor } }
+spec:
+  replicas: 3
+  selector: { matchLabels: { app: processor } }
+  template:
+    metadata: { labels: { app: processor, part-of: fraud-platform } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: processor
+          image: fraud-app
+          command: [python, -m, services.processor]
+          env:
+            - { name: KAFKA_BOOTSTRAP, value: "kafka.fraud.svc.cluster.local:9092" }
+            - { name: PGHOST, value: warehouse.fraud.svc.cluster.local }
+            - { name: PIPELINE_PASSWORD, valueFrom: { secretKeyRef: { name: fraud-secrets, key: pipeline-password } } }
+            - { name: REDIS_URL, value: "redis://redis.fraud.svc.cluster.local:6379/0" }
+            - { name: SCORER_URL, value: "http://scorer.fraud.svc.cluster.local:8000" }
+          readinessProbe: { httpGet: { path: /, port: 9100 }, periodSeconds: 5 }
+          livenessProbe: { httpGet: { path: /, port: 9100 }, initialDelaySeconds: 30, periodSeconds: 15 }
+          resources:
+            requests: { cpu: 200m, memory: 192Mi }
+            limits: { cpu: "1", memory: 384Mi }
+          securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] }, readOnlyRootFilesystem: true }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - { name: tmp, emptyDir: {} }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: labeler, namespace: fraud, labels: { app: labeler } }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: labeler } }
+  template:
+    metadata: { labels: { app: labeler, part-of: fraud-platform } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: labeler
+          image: fraud-app
+          command: [python, -m, services.labeler]
+          env:
+            - { name: KAFKA_BOOTSTRAP, value: "kafka.fraud.svc.cluster.local:9092" }
+            - { name: PGHOST, value: warehouse.fraud.svc.cluster.local }
+            - { name: PIPELINE_PASSWORD, valueFrom: { secretKeyRef: { name: fraud-secrets, key: pipeline-password } } }
+          readinessProbe: { httpGet: { path: /, port: 9100 }, periodSeconds: 5 }
+          livenessProbe: { httpGet: { path: /, port: 9100 }, initialDelaySeconds: 30, periodSeconds: 15 }
+          resources:
+            requests: { cpu: 100m, memory: 192Mi }
+            limits: { cpu: "500m", memory: 384Mi }
+          securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] }, readOnlyRootFilesystem: true }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - { name: tmp, emptyDir: {} }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: monitor, namespace: fraud, labels: { app: monitor } }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: monitor } }
+  template:
+    metadata: { labels: { app: monitor, part-of: fraud-platform } }
+    spec:
+      serviceAccountName: drift-monitor
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: monitor
+          image: fraud-app
+          command: [python, -m, services.monitor]
+          env:
+            - { name: KAFKA_BOOTSTRAP, value: "kafka.fraud.svc.cluster.local:9092" }
+            - { name: PGHOST, value: warehouse.fraud.svc.cluster.local }
+            - { name: PIPELINE_PASSWORD, valueFrom: { secretKeyRef: { name: fraud-secrets, key: pipeline-password } } }
+            - { name: SCORER_URL, value: "http://scorer.fraud.svc.cluster.local:8000" }
+            - { name: NAMESPACE, valueFrom: { fieldRef: { fieldPath: metadata.namespace } } }
+          readinessProbe: { httpGet: { path: /, port: 9100 }, periodSeconds: 5 }
+          livenessProbe: { httpGet: { path: /, port: 9100 }, initialDelaySeconds: 30, periodSeconds: 15 }
+          resources:
+            requests: { cpu: 100m, memory: 192Mi }
+            limits: { cpu: "500m", memory: 384Mi }
+          securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] }, readOnlyRootFilesystem: true }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - { name: tmp, emptyDir: {} }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: analyst, namespace: fraud, labels: { app: analyst } }
+spec:
+  replicas: 1
+  selector: { matchLabels: { app: analyst } }
+  template:
+    metadata: { labels: { app: analyst, part-of: fraud-platform } }
+    spec:
+      securityContext: { runAsNonRoot: true, runAsUser: 10001, runAsGroup: 10001, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: analyst
+          image: fraud-app
+          command: [uvicorn, "services.analyst_api:app", --host, "0.0.0.0", --port, "8000", --no-access-log]
+          ports: [{ containerPort: 8000, name: http }]
+          env:
+            - { name: KAFKA_BOOTSTRAP, value: "kafka.fraud.svc.cluster.local:9092" }
+            - { name: PGHOST, value: warehouse.fraud.svc.cluster.local }
+            - { name: PIPELINE_PASSWORD, valueFrom: { secretKeyRef: { name: fraud-secrets, key: pipeline-password } } }
+            - { name: ANALYST_PASSWORD, valueFrom: { secretKeyRef: { name: fraud-secrets, key: analyst-password } } }
+            - { name: ANTHROPIC_API_KEY, valueFrom: { secretKeyRef: { name: fraud-secrets, key: anthropic-api-key, optional: true } } }
+            - { name: SCORER_URL, value: "http://scorer.fraud.svc.cluster.local:8000" }
+          readinessProbe: { httpGet: { path: /health, port: 8000 }, periodSeconds: 5 }
+          livenessProbe: { httpGet: { path: /health, port: 8000 }, initialDelaySeconds: 20, periodSeconds: 15 }
+          resources:
+            requests: { cpu: 100m, memory: 192Mi }
+            limits: { cpu: "500m", memory: 384Mi }
+          securityContext: { allowPrivilegeEscalation: false, capabilities: { drop: [ALL] }, readOnlyRootFilesystem: true }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - { name: tmp, emptyDir: {} }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: analyst, namespace: fraud, labels: { app: analyst } }
+spec:
+  selector: { app: analyst }
+  ports: [{ port: 8000, targetPort: 8000, name: http }]
