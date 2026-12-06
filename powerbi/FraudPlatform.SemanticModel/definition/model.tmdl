@@ -1,0 +1,17 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["payment_decisions", "fraud_by_minute", "typology_performance", "latency_by_minute", "models", "alert_queue_sample"]
+
+ref table payment_decisions
+ref table fraud_by_minute
+ref table typology_performance
+ref table latency_by_minute
+ref table models
+ref table alert_queue_sample
+

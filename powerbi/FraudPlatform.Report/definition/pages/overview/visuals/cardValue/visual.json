@@ -1,0 +1,60 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "cardValue",
+  "position": {
+    "x": 608,
+    "y": 16,
+    "z": 3000,
+    "width": 160,
+    "height": 64,
+    "tabOrder": 3000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "payment_decisions"
+                    }
+                  },
+                  "Property": "Value Caught %"
+                }
+              },
+              "queryRef": "payment_decisions.Value Caught %",
+              "nativeQueryRef": "Value Caught %"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Fraud value caught'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

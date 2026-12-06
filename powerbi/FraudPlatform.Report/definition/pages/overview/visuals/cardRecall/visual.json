@@ -1,0 +1,60 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "cardRecall",
+  "position": {
+    "x": 432,
+    "y": 16,
+    "z": 2000,
+    "width": 160,
+    "height": 64,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "payment_decisions"
+                    }
+                  },
+                  "Property": "Fraud Recall"
+                }
+              },
+              "queryRef": "payment_decisions.Fraud Recall",
+              "nativeQueryRef": "Fraud Recall"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Fraud caught'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

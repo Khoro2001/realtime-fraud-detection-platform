@@ -1,0 +1,172 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "tableModels",
+  "position": {
+    "x": 20,
+    "y": 96,
+    "z": 1000,
+    "width": 1240,
+    "height": 260,
+    "tabOrder": 1000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "models"
+                    }
+                  },
+                  "Property": "version"
+                }
+              },
+              "queryRef": "models.version",
+              "nativeQueryRef": "version"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "models"
+                    }
+                  },
+                  "Property": "created_ts"
+                }
+              },
+              "queryRef": "models.created_ts",
+              "nativeQueryRef": "created_ts"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "models"
+                    }
+                  },
+                  "Property": "status"
+                }
+              },
+              "queryRef": "models.status",
+              "nativeQueryRef": "status"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "models"
+                    }
+                  },
+                  "Property": "previous_pr_auc"
+                }
+              },
+              "queryRef": "models.previous_pr_auc",
+              "nativeQueryRef": "previous_pr_auc"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "models"
+                    }
+                  },
+                  "Property": "pr_auc"
+                }
+              },
+              "queryRef": "models.pr_auc",
+              "nativeQueryRef": "pr_auc"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "models"
+                    }
+                  },
+                  "Property": "previous_recall"
+                }
+              },
+              "queryRef": "models.previous_recall",
+              "nativeQueryRef": "previous_recall"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "models"
+                    }
+                  },
+                  "Property": "recall"
+                }
+              },
+              "queryRef": "models.recall",
+              "nativeQueryRef": "recall"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "models"
+                    }
+                  },
+                  "Property": "git_commit"
+                }
+              },
+              "queryRef": "models.git_commit",
+              "nativeQueryRef": "git_commit"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "models"
+                    }
+                  },
+                  "Property": "reason"
+                }
+              },
+              "queryRef": "models.reason",
+              "nativeQueryRef": "reason"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Model registry'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -25,7 +25,6 @@ import os
 import subprocess
 import sys
 import time
-from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -71,23 +70,28 @@ def kubectl(*args, check_rc=True, capture=True) -> str:
     return r.stdout
 
 
-@contextmanager
-def port_forwards(mapping: dict[str, tuple[int, int]]):
-    procs = []
-    try:
-        for svc, (local, remote) in mapping.items():
-            procs.append(subprocess.Popen(["kubectl", "port-forward", "-n", NS, f"svc/{svc}", f"{local}:{remote}"],
-                                          stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
+class PortForwards:
+    """kubectl port-forwards to the services; restarted when the pods behind them are replaced."""
+
+    def __init__(self, mapping: dict[str, tuple[int, int]]):
+        self.mapping, self.procs = mapping, []
+
+    def start(self):
+        for svc, (local, remote) in self.mapping.items():
+            self.procs.append(subprocess.Popen(["kubectl", "port-forward", "-n", NS, f"svc/{svc}", f"{local}:{remote}"],
+                                               stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL))
         time.sleep(3)
-        yield
-    finally:
-        for p in procs:
+
+    def stop(self):
+        for p in self.procs:
             p.terminate()
+        for p in self.procs:
+            p.wait(timeout=10)
+        self.procs = []
 
-
-def restart_forwards(ctx):
-    ctx.__exit__(None, None, None)
-    ctx.__enter__()
+    def restart(self):
+        self.stop()
+        self.start()
 
 
 def wait_for(what: str, fn, timeout: float, every: float = 5.0):
@@ -132,7 +136,8 @@ def export(conn):
             w = csv.writer(f)
             w.writerow([d.name for d in cur.description])
             for r in cur:
-                w.writerow(["" if v is None else (v.isoformat() if hasattr(v, "isoformat") else v) for v in r])
+                w.writerow(["" if v is None else str(v).lower() if isinstance(v, bool)
+                            else v.isoformat() if hasattr(v, "isoformat") else v for v in r])
 
 
 def main():
@@ -151,8 +156,10 @@ def main():
           "gitops", revision=first_rev)
     mark("platform_live", revision=first_rev[:7])
 
-    pf = port_forwards({"simulator": (18001, 8000), "scorer": (18002, 8000), "analyst": (18003, 8000), "warehouse": (15432, 5432)})
-    pf.__enter__()
+    pf = PortForwards({"simulator": (18001, 8000), "scorer": (18002, 8000), "analyst": (18003, 8000)})
+    pf.start()
+    pf_db = PortForwards({"warehouse": (15432, 5432)})  # the warehouse pod is never replaced, so this one stays up
+    pf_db.start()
     sim = httpx.Client(base_url="http://localhost:18001", timeout=10)
     scorer = httpx.Client(base_url="http://localhost:18002", timeout=10)
     analyst = httpx.Client(base_url="http://localhost:18003", timeout=30)
@@ -224,7 +231,7 @@ def main():
             s = app_status()
             if s.get("sync", {}).get("revision") != commit or s.get("health", {}).get("status") != "Healthy":
                 return None
-            restart_forwards(pf)  # the scorer pods behind the forward were replaced
+            pf.restart()  # the scorer pods behind the forward were replaced
             return scorer.get("/model").json()["version"] == v2
         try:
             wait_for("Argo CD to roll out the new model", live, 600, every=5)
@@ -238,7 +245,7 @@ def main():
 
     # 8. New model on the new pattern ----------------------------------------------------------------
     time.sleep(PHASE_C_S)
-    restart_forwards(pf)
+    pf.restart()
     mark("measurement_done")
     # let the last outcomes arrive and the stream drain
     time.sleep(100)
@@ -327,12 +334,13 @@ def main():
     check("Unsafe workloads refused by the platform", bad.returncode != 0 and "limits" in bad.stderr,
           (bad.stderr.strip().splitlines() or ["accepted"])[-1][:200], "platform")
 
-    pf.__exit__(None, None, None)
     export(conn)
     events = [{"ts": r[0].isoformat(timespec="seconds"), "kind": r[1], "detail": r[2]}
               for r in q(conn, "SELECT event_ts, kind, detail FROM ml.events ORDER BY event_ts")]
     models = [dict(zip(["version", "status", "reason", "git_commit", "card"], r))
               for r in q(conn, "SELECT version, status, reason, git_commit, card FROM ml.model_registry ORDER BY created_ts")]
+    pf.stop()
+    pf_db.stop()
 
     passed = all(c["passed"] for c in checks)
     result.update({

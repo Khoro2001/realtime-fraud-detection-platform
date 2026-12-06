@@ -1,0 +1,78 @@
+table typology_performance
+	lineageTag: 1ab1a6d2-e573-5103-99e0-317766cea87c
+
+	measure 'Pattern Recall' = DIVIDE ( SUM ( typology_performance[caught] ), SUM ( typology_performance[fraud_payments] ) )
+		formatString: 0%
+		lineageTag: 3d684aab-5a34-5de7-9bcc-e50cb76f9d2e
+
+	column model_version
+		dataType: string
+		lineageTag: e30317b2-86a6-58fb-bfd7-9819fede17b8
+		summarizeBy: none
+		sourceColumn: model_version
+
+		annotation SummarizationSetBy = User
+
+	column typology
+		dataType: string
+		lineageTag: 4df9f2e6-c677-548c-9738-44ead351922a
+		summarizeBy: none
+		sourceColumn: typology
+
+		annotation SummarizationSetBy = User
+
+	column fraud_payments
+		dataType: int64
+		lineageTag: a4a1b9ea-01a5-5d78-9857-9a10aa364115
+		summarizeBy: none
+		sourceColumn: fraud_payments
+
+		annotation SummarizationSetBy = User
+
+	column caught
+		dataType: int64
+		lineageTag: 27143c54-c08a-58aa-9fad-a3643c377756
+		summarizeBy: none
+		sourceColumn: caught
+
+		annotation SummarizationSetBy = User
+
+	column recall
+		dataType: double
+		formatString: 0%
+		lineageTag: e3ac24c7-6459-56a2-bd0a-6b96e8337ba8
+		summarizeBy: none
+		sourceColumn: recall
+
+		annotation SummarizationSetBy = User
+
+	column fraud_value
+		dataType: double
+		formatString: #,0
+		lineageTag: c719ecda-d060-5fd1-832e-ff3de3ec0722
+		summarizeBy: none
+		sourceColumn: fraud_value
+
+		annotation SummarizationSetBy = User
+
+	column value_missed
+		dataType: double
+		formatString: #,0
+		lineageTag: 51403366-d1cf-5ae4-8fb2-70ca2a0c2add
+		summarizeBy: none
+		sourceColumn: value_missed
+
+		annotation SummarizationSetBy = User
+
+	partition typology_performance = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents("https://raw.githubusercontent.com/Khoro2001/realtime-fraud-detection-platform/main/data/typology_performance.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"model_version", "typology", "fraud_payments", "caught", "recall", "fraud_value", "value_missed"}, MissingField.UseNull),
+				    Blanks = Table.ReplaceValue(Selected, "", null, Replacer.ReplaceValue, Table.ColumnNames(Selected)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"model_version", type text}, {"typology", type text}, {"fraud_payments", Int64.Type}, {"caught", Int64.Type}, {"recall", type number}, {"fraud_value", type number}, {"value_missed", type number}}, "en-US")
+				in
+				    Typed
+

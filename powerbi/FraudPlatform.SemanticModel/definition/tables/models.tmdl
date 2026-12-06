@@ -1,0 +1,92 @@
+table models
+	lineageTag: 77bfe05e-820f-5b67-a0d8-d1938468e354
+
+	measure 'Models Trained' = COUNTROWS ( models )
+		formatString: #,0
+		lineageTag: d2032484-5007-5298-8a54-ab23409caa58
+
+	column version
+		dataType: string
+		lineageTag: 64de9968-b239-587f-b673-6bddd6de2dfd
+		summarizeBy: none
+		sourceColumn: version
+
+		annotation SummarizationSetBy = User
+
+	column created_ts
+		dataType: dateTime
+		lineageTag: cdf66301-9c7f-5dbb-9a53-f44e50e15bf5
+		summarizeBy: none
+		sourceColumn: created_ts
+
+		annotation SummarizationSetBy = User
+
+	column status
+		dataType: string
+		lineageTag: c81fe776-f85d-5716-81db-07c621741a6a
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = User
+
+	column reason
+		dataType: string
+		lineageTag: 20ea17df-e144-598d-9f6e-06faf269fb88
+		summarizeBy: none
+		sourceColumn: reason
+
+		annotation SummarizationSetBy = User
+
+	column git_commit
+		dataType: string
+		lineageTag: 37658dca-4897-5b29-aed6-70fa1ba595f6
+		summarizeBy: none
+		sourceColumn: git_commit
+
+		annotation SummarizationSetBy = User
+
+	column pr_auc
+		dataType: double
+		lineageTag: b4738f6e-c784-5d28-93e3-8583224fa358
+		summarizeBy: none
+		sourceColumn: pr_auc
+
+		annotation SummarizationSetBy = User
+
+	column recall
+		dataType: double
+		formatString: 0%
+		lineageTag: 62783339-2c95-5dbd-87df-163a490d1bd7
+		summarizeBy: none
+		sourceColumn: recall
+
+		annotation SummarizationSetBy = User
+
+	column previous_pr_auc
+		dataType: double
+		lineageTag: e1ed5001-f6ba-51e8-98a2-1154a75bba6d
+		summarizeBy: none
+		sourceColumn: previous_pr_auc
+
+		annotation SummarizationSetBy = User
+
+	column previous_recall
+		dataType: double
+		lineageTag: 420c6a65-a4cb-5a24-9ebd-18d096d50f9f
+		summarizeBy: none
+		sourceColumn: previous_recall
+
+		annotation SummarizationSetBy = User
+
+	partition models = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents("https://raw.githubusercontent.com/Khoro2001/realtime-fraud-detection-platform/main/data/models.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"version", "created_ts", "status", "reason", "git_commit", "pr_auc", "recall", "previous_pr_auc", "previous_recall"}, MissingField.UseNull),
+				    Blanks = Table.ReplaceValue(Selected, "", null, Replacer.ReplaceValue, Table.ColumnNames(Selected)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"version", type text}, {"created_ts", type datetimezone}, {"status", type text}, {"reason", type text}, {"git_commit", type text}, {"pr_auc", type number}, {"recall", type number}, {"previous_pr_auc", type number}, {"previous_recall", type number}}, "en-US")
+				in
+				    Typed
+

@@ -1,0 +1,36 @@
+{
+  "name": "Fraud Platform",
+  "dataColors": [
+    "#9AA5B1",
+    "#1E8E6E",
+    "#1F3A5F",
+    "#2F6FDE",
+    "#E59A00",
+    "#C8463D",
+    "#5B8DB8",
+    "#A7C4A0"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#1F2933",
+  "tableAccent": "#1F3A5F",
+  "good": "#2E9E5B",
+  "neutral": "#F2A900",
+  "bad": "#D64545",
+  "textClasses": {
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 14,
+      "color": "#1F3A5F"
+    },
+    "header": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 12,
+      "color": "#1F3A5F"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 10,
+      "color": "#3E4C59"
+    }
+  }
+}

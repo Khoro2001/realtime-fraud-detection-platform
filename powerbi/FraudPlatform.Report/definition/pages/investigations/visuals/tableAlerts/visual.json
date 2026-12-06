@@ -1,0 +1,186 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "tableAlerts",
+  "position": {
+    "x": 20,
+    "y": 96,
+    "z": 4000,
+    "width": 1240,
+    "height": 604,
+    "tabOrder": 4000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "alert_queue_sample"
+                    }
+                  },
+                  "Property": "payment_id"
+                }
+              },
+              "queryRef": "alert_queue_sample.payment_id",
+              "nativeQueryRef": "payment_id"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "alert_queue_sample"
+                    }
+                  },
+                  "Property": "event_ts"
+                }
+              },
+              "queryRef": "alert_queue_sample.event_ts",
+              "nativeQueryRef": "event_ts"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "alert_queue_sample"
+                    }
+                  },
+                  "Property": "type"
+                }
+              },
+              "queryRef": "alert_queue_sample.type",
+              "nativeQueryRef": "type"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "alert_queue_sample"
+                    }
+                  },
+                  "Property": "amount"
+                }
+              },
+              "queryRef": "alert_queue_sample.amount",
+              "nativeQueryRef": "amount"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "alert_queue_sample"
+                    }
+                  },
+                  "Property": "orig"
+                }
+              },
+              "queryRef": "alert_queue_sample.orig",
+              "nativeQueryRef": "orig"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "alert_queue_sample"
+                    }
+                  },
+                  "Property": "dest"
+                }
+              },
+              "queryRef": "alert_queue_sample.dest",
+              "nativeQueryRef": "dest"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "alert_queue_sample"
+                    }
+                  },
+                  "Property": "model_version"
+                }
+              },
+              "queryRef": "alert_queue_sample.model_version",
+              "nativeQueryRef": "model_version"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "alert_queue_sample"
+                    }
+                  },
+                  "Property": "score"
+                }
+              },
+              "queryRef": "alert_queue_sample.score",
+              "nativeQueryRef": "score"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "alert_queue_sample"
+                    }
+                  },
+                  "Property": "decision"
+                }
+              },
+              "queryRef": "alert_queue_sample.decision",
+              "nativeQueryRef": "decision"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "alert_queue_sample"
+                    }
+                  },
+                  "Property": "status"
+                }
+              },
+              "queryRef": "alert_queue_sample.status",
+              "nativeQueryRef": "status"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Riskiest alerts'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -138,3 +138,22 @@ def test_scorer_api(monkeypatch):
     assert r["decision"] in ("approve", "review", "block") and r["model_version"] == "v1-baseline" and r["model_ms"] < 50
     assert c.post("/score", json={"features": {"amount_log": 1}}).status_code == 422
     assert len(c.post("/explain", json={"features": f}).json()["reasons"]) == 5
+
+
+def test_trainer_runs_end_to_end_without_git(db, monkeypatch):
+    """The trainer reads the warehouse, compares challenger and champion, and registers the result."""
+    import sys
+    sys.path.insert(0, str(ROOT))
+    host = dict(x.split("=") for x in ADMIN.split()).get("host", "localhost")
+    db.execute("ALTER ROLE pipeline PASSWORD 'pipeline-test'")
+    monkeypatch.setenv("PGHOST", host)
+    monkeypatch.setenv("PGDATABASE", "fraud_test")
+    monkeypatch.setenv("PIPELINE_PASSWORD", "pipeline-test")
+    from services import trainer
+    monkeypatch.setattr(trainer, "MODEL_DIR", ROOT / "deploy/overlays/gate/model")
+    monkeypatch.setattr(trainer, "TOKEN", "")
+    trainer.main()
+    row = db.execute("SELECT version, status, reason, card FROM ml.model_registry ORDER BY created_ts DESC LIMIT 1").fetchone()
+    assert row[0].startswith("v2-") and row[1] in ("champion", "rejected") and row[2]
+    assert row[3]["promotion"]["champion_on_same_data"]["payments"] > 0
+    assert db.execute("SELECT count(*) FROM ml.events WHERE kind IN ('model_promoted','model_rejected')").fetchone()[0] == 1

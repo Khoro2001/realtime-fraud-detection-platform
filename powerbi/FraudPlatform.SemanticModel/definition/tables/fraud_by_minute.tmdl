@@ -1,0 +1,133 @@
+table fraud_by_minute
+	lineageTag: 702371cc-1507-5451-9224-5824a8e2d961
+
+	measure 'Value Caught' = SUM ( fraud_by_minute[fraud_value_caught] )
+		formatString: #,0
+		lineageTag: 9f977cfe-03b9-55ba-b07f-33a965375f73
+
+	measure 'Value Missed' = SUM ( fraud_by_minute[fraud_value_missed] )
+		formatString: #,0
+		lineageTag: a6b5687c-04e0-5cf7-a526-f32ef89050da
+
+	column minute
+		dataType: dateTime
+		formatString: hh:nn
+		lineageTag: 6ba9e348-09fe-5779-9ae1-b788fa6561a8
+		summarizeBy: none
+		sourceColumn: minute
+
+		annotation SummarizationSetBy = User
+
+	column model_version
+		dataType: string
+		lineageTag: a5593118-1ffa-5720-9377-e43142c9604c
+		summarizeBy: none
+		sourceColumn: model_version
+
+		annotation SummarizationSetBy = User
+
+	column payments
+		dataType: int64
+		lineageTag: 7fa4c8e5-7a67-5ef4-9f1d-5bdac7f9dd8b
+		summarizeBy: none
+		sourceColumn: payments
+
+		annotation SummarizationSetBy = User
+
+	column payment_value
+		dataType: double
+		formatString: #,0
+		lineageTag: a7848023-52e5-5742-ad31-d927a0eee8ff
+		summarizeBy: none
+		sourceColumn: payment_value
+
+		annotation SummarizationSetBy = User
+
+	column alerts
+		dataType: int64
+		lineageTag: bb53e742-c0a4-5193-9459-a65ddc3db0eb
+		summarizeBy: none
+		sourceColumn: alerts
+
+		annotation SummarizationSetBy = User
+
+	column fraud_payments
+		dataType: int64
+		lineageTag: 5211e4c5-28c4-5fab-9bcb-b1fe99c14dfb
+		summarizeBy: none
+		sourceColumn: fraud_payments
+
+		annotation SummarizationSetBy = User
+
+	column fraud_caught
+		dataType: int64
+		lineageTag: ccd26de1-fe6c-54df-a14b-a71c04cf20fb
+		summarizeBy: none
+		sourceColumn: fraud_caught
+
+		annotation SummarizationSetBy = User
+
+	column fraud_value
+		dataType: double
+		formatString: #,0
+		lineageTag: ae0de47d-c064-5823-8164-deb0836a27e0
+		summarizeBy: none
+		sourceColumn: fraud_value
+
+		annotation SummarizationSetBy = User
+
+	column fraud_value_blocked
+		dataType: double
+		formatString: #,0
+		lineageTag: da38e3e6-8da2-5b7d-a0ab-f24ada46cd4f
+		summarizeBy: none
+		sourceColumn: fraud_value_blocked
+
+		annotation SummarizationSetBy = User
+
+	column fraud_value_caught
+		dataType: double
+		formatString: #,0
+		lineageTag: 8cc1af74-bee2-5b48-aba9-38a0846be63a
+		summarizeBy: none
+		sourceColumn: fraud_value_caught
+
+		annotation SummarizationSetBy = User
+
+	column fraud_value_missed
+		dataType: double
+		formatString: #,0
+		lineageTag: c7914c5f-1071-551b-9a17-a406a132f5ab
+		summarizeBy: none
+		sourceColumn: fraud_value_missed
+
+		annotation SummarizationSetBy = User
+
+	column false_alerts
+		dataType: int64
+		lineageTag: b31a374d-6e4b-55c4-96fb-9cb6b3a224d9
+		summarizeBy: none
+		sourceColumn: false_alerts
+
+		annotation SummarizationSetBy = User
+
+	column good_customers_blocked
+		dataType: int64
+		lineageTag: 379ffe22-3f87-5dcf-aedb-c511be32e62a
+		summarizeBy: none
+		sourceColumn: good_customers_blocked
+
+		annotation SummarizationSetBy = User
+
+	partition fraud_by_minute = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents("https://raw.githubusercontent.com/Khoro2001/realtime-fraud-detection-platform/main/data/fraud_by_minute.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"minute", "model_version", "payments", "payment_value", "alerts", "fraud_payments", "fraud_caught", "fraud_value", "fraud_value_blocked", "fraud_value_caught", "fraud_value_missed", "false_alerts", "good_customers_blocked"}, MissingField.UseNull),
+				    Blanks = Table.ReplaceValue(Selected, "", null, Replacer.ReplaceValue, Table.ColumnNames(Selected)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"minute", type datetimezone}, {"model_version", type text}, {"payments", Int64.Type}, {"payment_value", type number}, {"alerts", Int64.Type}, {"fraud_payments", Int64.Type}, {"fraud_caught", Int64.Type}, {"fraud_value", type number}, {"fraud_value_blocked", type number}, {"fraud_value_caught", type number}, {"fraud_value_missed", type number}, {"false_alerts", Int64.Type}, {"good_customers_blocked", Int64.Type}}, "en-US")
+				in
+				    Typed
+

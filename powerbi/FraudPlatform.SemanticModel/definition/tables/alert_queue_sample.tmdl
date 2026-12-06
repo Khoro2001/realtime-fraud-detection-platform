@@ -1,0 +1,98 @@
+table alert_queue_sample
+	lineageTag: 9e7960f6-7576-5a7c-91c8-8a20447a18a5
+
+	column payment_id
+		dataType: string
+		lineageTag: 4c29700e-5a72-526f-8521-54e40b00c04f
+		summarizeBy: none
+		sourceColumn: payment_id
+
+		annotation SummarizationSetBy = User
+
+	column event_ts
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn:ss
+		lineageTag: 49c79198-b028-5c57-a3d7-572491cd9666
+		summarizeBy: none
+		sourceColumn: event_ts
+
+		annotation SummarizationSetBy = User
+
+	column type
+		dataType: string
+		lineageTag: fc0ca9d1-15b3-58d6-893b-d368edd9656b
+		summarizeBy: none
+		sourceColumn: type
+
+		annotation SummarizationSetBy = User
+
+	column amount
+		dataType: double
+		formatString: #,0
+		lineageTag: d85f62e3-581c-5e3c-b92d-a9683bcfac90
+		summarizeBy: none
+		sourceColumn: amount
+
+		annotation SummarizationSetBy = User
+
+	column orig
+		dataType: string
+		lineageTag: e0331f87-9498-5151-b37e-10bf9a12e045
+		summarizeBy: none
+		sourceColumn: orig
+
+		annotation SummarizationSetBy = User
+
+	column dest
+		dataType: string
+		lineageTag: b31f61a2-ca48-55a9-8a39-ea950dcd7a06
+		summarizeBy: none
+		sourceColumn: dest
+
+		annotation SummarizationSetBy = User
+
+	column model_version
+		dataType: string
+		lineageTag: e79f4c37-5a56-5f5a-8123-d3a9f482bb70
+		summarizeBy: none
+		sourceColumn: model_version
+
+		annotation SummarizationSetBy = User
+
+	column score
+		dataType: double
+		formatString: 0.0000
+		lineageTag: fd69730a-cfe7-5657-8bdb-f11c1a1fd0e2
+		summarizeBy: none
+		sourceColumn: score
+
+		annotation SummarizationSetBy = User
+
+	column decision
+		dataType: string
+		lineageTag: 64253b06-9d94-5fb6-a364-33a8c35a50a0
+		summarizeBy: none
+		sourceColumn: decision
+
+		annotation SummarizationSetBy = User
+
+	column status
+		dataType: string
+		lineageTag: 3bbddc57-00b6-5fdd-8450-b5ab96535e51
+		summarizeBy: none
+		sourceColumn: status
+
+		annotation SummarizationSetBy = User
+
+	partition alert_queue_sample = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents("https://raw.githubusercontent.com/Khoro2001/realtime-fraud-detection-platform/main/data/alert_queue_sample.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"payment_id", "event_ts", "type", "amount", "orig", "dest", "model_version", "score", "decision", "status"}, MissingField.UseNull),
+				    Blanks = Table.ReplaceValue(Selected, "", null, Replacer.ReplaceValue, Table.ColumnNames(Selected)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"payment_id", type text}, {"event_ts", type datetimezone}, {"type", type text}, {"amount", type number}, {"orig", type text}, {"dest", type text}, {"model_version", type text}, {"score", type number}, {"decision", type text}, {"status", type text}}, "en-US")
+				in
+				    Typed
+

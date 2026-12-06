@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Real-Time Fraud Platform | Live Evidence</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+<style>
+  :root { --ink:#14213D; --muted:#5B6472; --line:#E3E7ED; --bg:#F5F7FA; --card:#fff; --navy:#1F3A5F;
+          --old:#9AA5B1; --new:#1E8E6E; --bad:#C8463D; --warn:#E59A00; --accent:#2F6FDE; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: Inter, "Segoe UI", system-ui, -apple-system, sans-serif; color:var(--ink); background:var(--bg); }
+  header { background:var(--navy); color:#fff; padding:26px 32px 22px; }
+  header h1 { margin:0 0 6px; font-size:26px; letter-spacing:-.01em; }
+  header p { margin:0; color:#D5DEEA; font-size:15px; max-width:980px; line-height:1.45; }
+  main { max-width:1280px; margin:0 auto; padding:22px 24px 40px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:18px 20px; margin-bottom:16px; }
+  .card h2 { margin:0 0 4px; font-size:17px; }
+  .sub { color:var(--muted); font-size:13px; margin:0 0 14px; line-height:1.45; }
+  .grid { display:grid; gap:16px; }
+  .g2 { grid-template-columns: 1fr 1fr; } .g3 { grid-template-columns: 2fr 1fr; }
+  .kpis { display:grid; grid-template-columns: repeat(6, 1fr); gap:12px; margin-bottom:16px; }
+  .kpi { background:#fff; border:1px solid var(--line); border-radius:12px; padding:14px 14px 12px; }
+  .kpi .l { font-size:12px; color:var(--muted); }
+  .kpi .v { font-size:24px; font-weight:700; margin:4px 0 2px; }
+  .kpi .n { font-size:12px; color:var(--muted); }
+  .status { display:flex; gap:18px; align-items:center; }
+  .pill { font-weight:800; font-size:18px; padding:10px 16px; border-radius:10px; white-space:nowrap; }
+  .pass { background:#E3F4EC; color:#14734F; } .fail { background:#FBE6E4; color:#A3322A; }
+  .chart { position:relative; height:290px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th { text-align:left; color:var(--muted); font-weight:600; border-bottom:1px solid var(--line); padding:7px 6px; }
+  td { border-bottom:1px solid #F0F2F5; padding:7px 6px; vertical-align:top; }
+  .ok { color:#14734F; font-weight:700; } .no { color:#A3322A; font-weight:700; }
+  .tag { display:inline-block; font-size:11px; padding:2px 7px; border-radius:20px; background:#EEF2F7; color:var(--muted); }
+  .tag.champion { background:#E3F4EC; color:#14734F; } .tag.retired { background:#EEF2F7; }
+  .tag.rejected { background:#FBE6E4; color:#A3322A; }
+  .tl { list-style:none; margin:0; padding:0; }
+  .tl li { display:flex; gap:12px; padding:8px 0; border-bottom:1px solid #F0F2F5; font-size:13.5px; }
+  .tl .t { color:var(--muted); width:76px; flex:none; font-variant-numeric: tabular-nums; }
+  .tl .e { font-weight:600; }
+  .qa { border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin-bottom:10px; }
+  .qa .q { font-weight:700; margin-bottom:4px; }
+  .qa .a { margin-bottom:6px; }
+  details summary { cursor:pointer; color:var(--accent); font-size:12.5px; }
+  pre { background:#0F1B2D; color:#DCE6F2; padding:10px 12px; border-radius:8px; font-size:12px; overflow:auto; white-space:pre-wrap; }
+  .flow { display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:13px; }
+  .flow span.b { background:#EEF2F7; border:1px solid var(--line); border-radius:8px; padding:7px 10px; font-weight:600; }
+  .flow span.a { color:var(--muted); }
+  footer { color:var(--muted); font-size:13px; max-width:1280px; margin:0 auto; padding:0 24px 30px; }
+  a { color:var(--accent); }
+  @media (max-width: 1000px) { .kpis { grid-template-columns: repeat(2, 1fr); } .g2, .g3 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Real-Time Fraud Detection That Learns and Redeploys Itself</h1>
+  <p>Mobile-money payments stream through Kafka and are scored by a machine-learning model in milliseconds. When fraudsters change tactics, the platform notices, retrains, commits the better model to Git, and Argo CD rolls it out, with no human in the loop. This page shows the evidence from the latest end-to-end run.</p>
+</header>
+<main>
+  <div class="card status" id="statusCard"><div class="pill" id="pill">Loading…</div><div id="statusText" class="sub" style="margin:0"></div></div>
+  <div class="kpis" id="kpis"></div>
+
+  <div class="card">
+    <h2>What happened, minute by minute</h2>
+    <p class="sub">Share of confirmed fraud flagged each minute, coloured by the model that was live. The grey band is the original model; the dashed line marks when fraudsters switched to a new pattern.</p>
+    <div class="chart" style="height:320px"><canvas id="recallChart"></canvas></div>
+  </div>
+
+  <div class="grid g3">
+    <div class="card">
+      <h2>Fraud caught by pattern and model</h2>
+      <p class="sub">The original model was trained on account takeovers only. The retrained model also catches the new mule-network pattern.</p>
+      <div class="chart"><canvas id="typChart"></canvas></div>
+    </div>
+    <div class="card">
+      <h2>The autonomous loop</h2>
+      <p class="sub">Every step below happened on its own during the run.</p>
+      <ul class="tl" id="timeline"></ul>
+    </div>
+  </div>
+
+  <div class="grid g2">
+    <div class="card">
+      <h2>Money: fraud caught versus missed</h2>
+      <p class="sub">Value of confirmed fraud per minute that was stopped for review or blocked, and that got through.</p>
+      <div class="chart"><canvas id="valueChart"></canvas></div>
+    </div>
+    <div class="card">
+      <h2>How fast decisions are made</h2>
+      <p class="sub">From the payment entering the stream to the decision stored in the warehouse, per minute.</p>
+      <div class="chart"><canvas id="latChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Model registry</h2>
+    <p class="sub">Every model, why it was promoted or rejected, and the Git commit that made it live. Rolling back a model is reverting a commit.</p>
+    <table id="models"></table>
+  </div>
+
+  <div class="grid g2">
+    <div class="card">
+      <h2>AI analyst: plain-English questions</h2>
+      <p class="sub">Asked during the run. Each answer comes from SQL that passed the guard rails and ran under a read-only role; open a question to see its SQL.</p>
+      <div id="qa"></div>
+    </div>
+    <div class="card">
+      <h2>"Why was this payment flagged?"</h2>
+      <p class="sub">The analyst explains a blocked payment with the features that pushed its risk score up (SHAP values from the model).</p>
+      <div id="explainText" class="sub"></div>
+      <div class="chart" style="height:260px"><canvas id="explainChart"></canvas></div>
+      <h2 style="margin-top:18px">Investigators' alert queue (top 8)</h2>
+      <table id="alerts"></table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Release gate checks</h2>
+    <p class="sub">The run only counts as passed if every check holds.</p>
+    <table id="checks"></table>
+  </div>
+
+  <div class="card">
+    <h2>How it works</h2>
+    <div class="flow">
+      <span class="b">Payments (PaySim-calibrated)</span><span class="a">→</span><span class="b">Kafka</span><span class="a">→</span>
+      <span class="b">Stream processor + Redis features</span><span class="a">→</span><span class="b">LightGBM scorer</span><span class="a">→</span>
+      <span class="b">PostgreSQL warehouse</span><span class="a">→</span><span class="b">Drift monitor</span><span class="a">→</span>
+      <span class="b">Trainer</span><span class="a">→</span><span class="b">Git commit</span><span class="a">→</span><span class="b">Argo CD rollout</span>
+    </div>
+    <p class="sub" style="margin-top:12px">Runs on the <a href="https://github.com/Khoro2001/self-healing-store-platform">self-healing Kubernetes platform</a> (Terraform, Prometheus, admission policies), with Argo CD added for GitOps. The marts are also modelled in Power BI.</p>
+  </div>
+</main>
+<footer>Code, infrastructure and the gate: <a href="https://github.com/Khoro2001/realtime-fraud-detection-platform">github.com/Khoro2001/realtime-fraud-detection-platform</a>. The full run repeats on every change and weekly in GitHub Actions.</footer>
+
+<script>
+const params = new URLSearchParams(location.search);
+const BASE = params.get("data") || "https://raw.githubusercontent.com/Khoro2001/realtime-fraud-detection-platform/main/";
+const C = { old:"#9AA5B1", new:"#1E8E6E", bad:"#C8463D", warn:"#E59A00", navy:"#1F3A5F", accent:"#2F6FDE" };
+const fmt = (v, d=0) => v == null || isNaN(v) ? "n/a" : Number(v).toLocaleString("en-ZA", { maximumFractionDigits:d, minimumFractionDigits:d });
+const pct = (v, d=0) => v == null ? "n/a" : (Number(v) * 100).toFixed(d) + "%";
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+const csv = name => new Promise((res, rej) => Papa.parse(BASE + "data/" + name + ".csv", { download:true, header:true, dynamicTyping:true, skipEmptyLines:true, complete:r => res(r.data), error:rej }));
+const hhmm = s => new Date(s).toISOString().slice(11, 16);
+const EVENT_LABELS = {
+  platform_live:"Platform deployed by Argo CD from Git", streaming_live:"Payments streaming and scored live",
+  processor_killed:"Chaos: a stream processor killed mid-stream", fraud_pattern_changed:"Fraudsters switch to a new mule-network pattern",
+  retraining_started:"Drift monitor sees fraud slipping through and starts retraining", model_committed_to_git:"Better model committed to Git by the trainer",
+  new_model_live:"Argo CD rolls the new model out", measurement_done:"New model measured on the new pattern" };
+
+Chart.defaults.font.family = 'Inter, "Segoe UI", system-ui, sans-serif';
+Chart.defaults.color = "#5B6472";
+
+(async () => {
+  const ev = await fetch(BASE + "evidence/latest.json", { cache:"no-store" }).then(r => r.json());
+  const [byMin, typ, lat, alerts] = await Promise.all([csv("fraud_by_minute"), csv("typology_performance"), csv("latency_by_minute"), csv("alert_queue_sample")]);
+  const models = ev.models.map(m => m.version);
+  const v1 = models[0], v2 = ev.promotion.version;
+  const colorOf = v => v === v1 ? C.old : C.new;
+
+  // status
+  const ok = ev.passed, nOk = ev.checks.filter(c => c.passed).length;
+  document.getElementById("pill").className = "pill " + (ok ? "pass" : "fail");
+  document.getElementById("pill").textContent = ok ? "RUN PASSED" : "RUN FAILED";
+  document.getElementById("statusText").innerHTML = `Run on ${ev.started.replace("T", " ").slice(0, 16)} UTC (commit ${esc(ev.commit)}), ${Math.round(ev.duration_s / 60)} minutes end to end. ${nOk} of ${ev.checks.length} checks passed while ${fmt(ev.latency.payments)} live payments were scored.`;
+
+  // KPIs
+  const mp = ev.model_performance, t = {};
+  typ.forEach(r => t[r.model_version + "|" + r.typology] = r);
+  const before = t[v1 + "|mule_network"], after = v2 ? t[v2 + "|mule_network"] : null;
+  const caught = byMin.reduce((s, r) => s + (r.fraud_value_caught || 0), 0), total = byMin.reduce((s, r) => s + (r.fraud_value || 0), 0);
+  const kp = [
+    ["Live payments scored", fmt(ev.latency.payments), "after a 10-minute history replay"],
+    ["Decision time (p99)", fmt(ev.latency.p99_ms) + " ms", `model alone: ${fmt(ev.latency.model_p99_ms, 1)} ms`],
+    ["New pattern caught", before && after ? `${pct(before.recall)} → ${pct(after.recall)}` : "n/a", "mule-network fraud, old → new model"],
+    ["Fraud value caught", pct(total ? caught / total : null), "of confirmed fraud, whole run"],
+    ["Pattern change → retrain", ev.promotion.detect_s != null ? fmt(ev.promotion.detect_s) + " s" : "n/a", "detected by the monitor, no human"],
+    ["Git commit → live", ev.promotion.rollout_s != null ? fmt(ev.promotion.rollout_s) + " s" : "n/a", "Argo CD rollout, no downtime"],
+  ];
+  document.getElementById("kpis").innerHTML = kp.map(([l, v, n]) => `<div class="kpi"><div class="l">${l}</div><div class="v">${v}</div><div class="n">${n}</div></div>`).join("");
+
+  // minute chart: recall per minute per model
+  const minutes = [...new Set(byMin.map(r => r.minute))].sort();
+  const series = models.filter(v => byMin.some(r => r.model_version === v)).map(v => ({
+    label: v, backgroundColor: colorOf(v), borderRadius: 3, stack: "s",
+    data: minutes.map(m => { const r = byMin.find(x => x.minute === m && x.model_version === v); return r && r.fraud_payments ? r.fraud_caught / r.fraud_payments * 100 : null; }) }));
+  const shift = (ev.events.find(e => e.kind === "fraud_pattern_change") || {}).ts;
+  const shiftIdx = shift ? minutes.findIndex(m => new Date(m) >= new Date(shift.slice(0, 16) + ":00Z")) : -1;
+  const shiftLine = { id:"shift", afterDraw(c) { if (shiftIdx < 0) return; const x = c.scales.x.getPixelForValue(shiftIdx) - c.scales.x.width / minutes.length / 2;
+    const g = c.ctx; g.save(); g.strokeStyle = C.bad; g.setLineDash([5, 4]); g.beginPath(); g.moveTo(x, c.chartArea.top); g.lineTo(x, c.chartArea.bottom); g.stroke();
+    g.fillStyle = C.bad; g.font = "12px Inter, sans-serif"; g.fillText("new fraud pattern", x + 5, c.chartArea.top + 12); g.restore(); } };
+  new Chart(document.getElementById("recallChart"), { type:"bar", data:{ labels:minutes.map(hhmm), datasets:series }, plugins:[shiftLine],
+    options:{ responsive:true, maintainAspectRatio:false, animation:false, plugins:{ legend:{ position:"bottom" }, tooltip:{ callbacks:{ label:i => `${i.dataset.label}: ${i.parsed.y?.toFixed(0)}% of fraud flagged` } } },
+      scales:{ x:{ stacked:true, grid:{ display:false }, title:{ display:true, text:"minute (UTC)" } }, y:{ min:0, max:100, ticks:{ callback:v => v + "%" }, grid:{ color:"#EEF1F4" } } } } });
+
+  // typology chart
+  const pats = ["account_takeover", "mule_network"];
+  new Chart(document.getElementById("typChart"), { type:"bar",
+    data:{ labels:["Account takeover (known)", "Mule network (new)"], datasets: models.filter(v => typ.some(r => r.model_version === v)).map(v => ({
+      label:v, backgroundColor:colorOf(v), borderRadius:4, data:pats.map(p => t[v + "|" + p] ? t[v + "|" + p].recall * 100 : null) })) },
+    options:{ responsive:true, maintainAspectRatio:false, animation:false, plugins:{ legend:{ position:"bottom" }, tooltip:{ callbacks:{ label:i => `${i.dataset.label}: ${i.parsed.y?.toFixed(0)}% caught` } } },
+      scales:{ x:{ grid:{ display:false } }, y:{ min:0, max:100, ticks:{ callback:v => v + "%" }, grid:{ color:"#EEF1F4" } } } } });
+
+  // timeline
+  document.getElementById("timeline").innerHTML = ev.timeline.filter(e => EVENT_LABELS[e.event]).map(e => {
+    let extra = "";
+    if (e.event === "model_committed_to_git") extra = ` <a href="https://github.com/Khoro2001/realtime-fraud-detection-platform/commit/${esc(e.commit)}">${esc(e.commit)}</a>`;
+    if (e.event === "retraining_started") extra = `<div class="sub" style="margin:2px 0 0">${esc(e.reason)}</div>`;
+    if (e.event === "new_model_live") extra = ` <span class="tag">${esc(e.version)}</span>`;
+    return `<li><span class="t">${hhmm(e.ts)} UTC</span><span><span class="e">${EVENT_LABELS[e.event]}</span>${extra}</span></li>`; }).join("");
+
+  // value chart
+  const agg = minutes.map(m => byMin.filter(r => r.minute === m).reduce((a, r) => ({ c:a.c + (r.fraud_value_caught || 0), m:a.m + (r.fraud_value_missed || 0) }), { c:0, m:0 }));
+  new Chart(document.getElementById("valueChart"), { type:"bar", data:{ labels:minutes.map(hhmm), datasets:[
+      { label:"Caught (review or block)", data:agg.map(a => a.c), backgroundColor:C.new, stack:"v" },
+      { label:"Missed", data:agg.map(a => a.m), backgroundColor:C.bad, stack:"v" }] }, plugins:[shiftLine],
+    options:{ responsive:true, maintainAspectRatio:false, animation:false, plugins:{ legend:{ position:"bottom" } },
+      scales:{ x:{ stacked:true, grid:{ display:false } }, y:{ stacked:true, grid:{ color:"#EEF1F4" }, ticks:{ callback:v => fmt(v / 1e6, 1) + "M" } } } } });
+
+  // latency
+  new Chart(document.getElementById("latChart"), { type:"line", data:{ labels:lat.map(r => hhmm(r.minute)), datasets:[
+      { label:"p50", data:lat.map(r => r.p50_ms), borderColor:C.accent, pointRadius:0, tension:.25 },
+      { label:"p99", data:lat.map(r => r.p99_ms), borderColor:C.warn, pointRadius:0, tension:.25 },
+      { label:"model only, p99", data:lat.map(r => r.model_p99_ms), borderColor:C.new, pointRadius:0, borderDash:[4, 3] }] },
+    options:{ responsive:true, maintainAspectRatio:false, animation:false, plugins:{ legend:{ position:"bottom" } },
+      scales:{ x:{ grid:{ display:false } }, y:{ beginAtZero:true, title:{ display:true, text:"milliseconds" }, grid:{ color:"#EEF1F4" } } } } });
+
+  // models table
+  document.getElementById("models").innerHTML = "<tr><th>Version</th><th>Status</th><th>Trained on</th><th>Validation PR-AUC</th><th>Why</th><th>Git commit</th></tr>" +
+    ev.models.map(m => { const c = m.card || {}, val = c.validation || {}, td = c.training_data || {};
+      return `<tr><td><b>${esc(m.version)}</b></td><td><span class="tag ${m.status}">${m.status}</span></td>
+        <td>${fmt(td.payments)} payments, ${fmt(td.fraud_payments)} fraud<br><span class="sub">${(td.typologies || []).join(", ")}</span></td>
+        <td>${val.pr_auc ?? "n/a"}</td><td>${esc(m.reason)}</td>
+        <td>${m.git_commit ? `<a href="https://github.com/Khoro2001/realtime-fraud-detection-platform/commit/${m.git_commit}">${m.git_commit.slice(0, 7)}</a>` : "baseline in repo"}</td></tr>`; }).join("");
+
+  // analyst
+  document.getElementById("qa").innerHTML = ev.analyst.filter(a => !a.explanation).map(a => `<div class="qa"><div class="q">“${esc(a.question)}”</div>
+    <div class="a">${esc(a.answer || a.error)}</div><details><summary>SQL (${esc(a.engine)}, ${a.ms} ms)</summary><pre>${esc(a.sql)}</pre></details></div>`).join("");
+  const ex = ev.analyst.find(a => a.explanation);
+  if (ex && ex.explanation) {
+    document.getElementById("explainText").innerHTML = `<b>“${esc(ex.question)}”</b><br>${esc(ex.answer)}`;
+    const rs = ex.explanation.reasons;
+    new Chart(document.getElementById("explainChart"), { type:"bar", data:{ labels:rs.map(r => r.feature.replace(/_/g, " ")),
+        datasets:[{ data:rs.map(r => r.impact), backgroundColor:rs.map(r => r.impact > 0 ? C.bad : C.new), borderRadius:3 }] },
+      options:{ indexAxis:"y", responsive:true, maintainAspectRatio:false, animation:false, plugins:{ legend:{ display:false },
+        tooltip:{ callbacks:{ label:i => `impact ${i.parsed.x.toFixed(2)} (value ${rs[i.dataIndex].value})` } } },
+        scales:{ x:{ title:{ display:true, text:"push towards fraud (log-odds)" }, grid:{ color:"#EEF1F4" } }, y:{ grid:{ display:false } } } } });
+  }
+  document.getElementById("alerts").innerHTML = "<tr><th>Payment</th><th>Type</th><th>Amount</th><th>Score</th><th>Decision</th><th>Outcome</th></tr>" +
+    alerts.slice(0, 8).map(a => `<tr><td>${esc(a.payment_id)}</td><td>${esc(a.type)}</td><td>${fmt(a.amount)}</td><td>${Number(a.score).toFixed(3)}</td><td>${esc(a.decision)}</td><td>${esc(a.status)}</td></tr>`).join("");
+
+  // checks
+  document.getElementById("checks").innerHTML = "<tr><th></th><th>Check</th><th>Evidence</th></tr>" +
+    ev.checks.map(c => `<tr><td class="${c.passed ? "ok" : "no"}">${c.passed ? "✓" : "✗"}</td><td><b>${esc(c.name)}</b></td><td>${esc(c.detail)}</td></tr>`).join("");
+})().catch(e => { document.getElementById("pill").textContent = "No evidence yet"; document.getElementById("statusText").textContent = String(e); });
+</script>
+</body>
+</html>

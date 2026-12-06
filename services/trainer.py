@@ -32,7 +32,7 @@ TOKEN = os.getenv("GITOPS_TOKEN", "")
 MIN_PR_AUC_GAIN = float(os.getenv("MIN_PR_AUC_GAIN", "0.05"))
 
 DATA_SQL = """
-SELECT p.payment_id, extract(epoch FROM p.event_ts) AS event_ts, p.amount::float AS amount,
+SELECT p.payment_id, extract(epoch FROM p.event_ts)::float8 AS event_ts, p.amount::float AS amount,
        s.features, o.is_fraud::int AS is_fraud, o.typology, o.incident_id
 FROM raw.payments p JOIN ml.scores s USING (payment_id) JOIN raw.outcomes o USING (payment_id)
 """
@@ -87,7 +87,7 @@ def main():
     runtime.log.info("training on %d confirmed payments (%d fraud)", len(df), int(df.is_fraud.sum()))
 
     n = conn.execute("SELECT count(*) FROM ml.model_registry").fetchone()[0]
-    version = f"v{n + 2}-{datetime.now(timezone.utc):%Y%m%d%H%M}"
+    version = f"v{n + 1}-{datetime.now(timezone.utc):%Y%m%d%H%M}"
     t0 = time.time()
     challenger, chall_metrics = M.train(df, version, trained_on={
         "from": datetime.fromtimestamp(df.event_ts.min(), timezone.utc).isoformat(timespec="seconds"),

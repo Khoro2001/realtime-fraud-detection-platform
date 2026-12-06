@@ -1,0 +1,60 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "cardPrecision",
+  "position": {
+    "x": 960,
+    "y": 16,
+    "z": 5000,
+    "width": 140,
+    "height": 64,
+    "tabOrder": 5000
+  },
+  "visual": {
+    "visualType": "card",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "payment_decisions"
+                    }
+                  },
+                  "Property": "Alert Precision"
+                }
+              },
+              "queryRef": "payment_decisions.Alert Precision",
+              "nativeQueryRef": "Alert Precision"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Alerts that were fraud'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

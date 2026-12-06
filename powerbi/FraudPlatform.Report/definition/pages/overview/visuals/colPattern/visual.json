@@ -1,0 +1,96 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "colPattern",
+  "position": {
+    "x": 20,
+    "y": 412,
+    "z": 8000,
+    "width": 610,
+    "height": 288,
+    "tabOrder": 8000
+  },
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "typology_performance"
+                    }
+                  },
+                  "Property": "typology"
+                }
+              },
+              "queryRef": "typology_performance.typology",
+              "nativeQueryRef": "typology"
+            }
+          ]
+        },
+        "Series": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "typology_performance"
+                    }
+                  },
+                  "Property": "model_version"
+                }
+              },
+              "queryRef": "typology_performance.model_version",
+              "nativeQueryRef": "model_version"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "typology_performance"
+                    }
+                  },
+                  "Property": "Pattern Recall"
+                }
+              },
+              "queryRef": "typology_performance.Pattern Recall",
+              "nativeQueryRef": "Pattern Recall"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Share of fraud caught, by pattern and model'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

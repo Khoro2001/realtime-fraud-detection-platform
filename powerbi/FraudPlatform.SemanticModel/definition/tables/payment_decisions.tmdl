@@ -1,0 +1,167 @@
+table payment_decisions
+	lineageTag: 5b98518e-9cb0-5c16-ab69-898a32b66543
+
+	measure Payments = COUNTROWS ( payment_decisions )
+		formatString: #,0
+		lineageTag: 59ca1618-7a42-5c06-9b96-d855d1883db6
+
+	measure 'Payment Value' = SUM ( payment_decisions[amount] )
+		formatString: #,0
+		lineageTag: 3430b3c4-5b10-53ad-810b-5b1980fcd5fd
+
+	measure 'Fraud Payments' = CALCULATE ( COUNTROWS ( payment_decisions ), payment_decisions[is_fraud] = TRUE () )
+		formatString: #,0
+		lineageTag: 7737413a-8993-5b6c-9e7b-2aee8ca6cf18
+
+	measure 'Fraud Caught' = CALCULATE ( COUNTROWS ( payment_decisions ), payment_decisions[is_fraud] = TRUE (), payment_decisions[decision] <> "approve" )
+		formatString: #,0
+		lineageTag: 9f3e1494-8f2d-540b-a794-d60e4589ac09
+
+	measure 'Fraud Recall' = DIVIDE ( [Fraud Caught], [Fraud Payments] )
+		formatString: 0.0%
+		lineageTag: b8875040-6c85-5e63-bbfa-39a30243c11e
+
+	measure Alerts = CALCULATE ( COUNTROWS ( payment_decisions ), payment_decisions[decision] <> "approve" )
+		formatString: #,0
+		lineageTag: 9cee1f8f-d8e6-5450-a648-a16cd407c9b9
+
+	measure 'Alert Rate' = DIVIDE ( [Alerts], [Payments] )
+		formatString: 0.00%
+		lineageTag: ddf860c8-e6f4-55d3-b8a4-4edcfd6f4537
+
+	measure 'Alert Precision' = DIVIDE ( [Fraud Caught], CALCULATE ( COUNTROWS ( payment_decisions ), payment_decisions[decision] <> "approve", NOT ISBLANK ( payment_decisions[is_fraud] ) ) )
+		formatString: 0.0%
+		lineageTag: 46ebd3c3-11c0-5fa9-8f80-4ad0d862971a
+
+	measure 'False Alarms' = CALCULATE ( COUNTROWS ( payment_decisions ), payment_decisions[is_fraud] = FALSE (), payment_decisions[decision] <> "approve" )
+		formatString: #,0
+		lineageTag: a6755414-1151-5434-a07b-fd690de09e85
+
+	measure 'Fraud Value' = CALCULATE ( SUM ( payment_decisions[amount] ), payment_decisions[is_fraud] = TRUE () )
+		formatString: #,0
+		lineageTag: 331e93bc-d844-51f7-8e09-db08891d1363
+
+	measure 'Fraud Value Caught' = CALCULATE ( SUM ( payment_decisions[amount] ), payment_decisions[is_fraud] = TRUE (), payment_decisions[decision] <> "approve" )
+		formatString: #,0
+		lineageTag: 872e1283-c60b-5b07-ba05-1d11ccb89e78
+
+	measure 'Fraud Value Missed' = CALCULATE ( SUM ( payment_decisions[amount] ), payment_decisions[is_fraud] = TRUE (), payment_decisions[decision] = "approve" )
+		formatString: #,0
+		lineageTag: 284d897e-f850-50cf-bea9-1c836869c4aa
+
+	measure 'Value Caught %' = DIVIDE ( [Fraud Value Caught], [Fraud Value] )
+		formatString: 0.0%
+		lineageTag: ffb13a3f-efb6-5de2-ac9c-01816077c09b
+
+	measure 'Avg Decision ms' = AVERAGE ( payment_decisions[latency_ms] )
+		formatString: 0.0
+		lineageTag: efc60c19-5762-5da8-b9a6-7314ac8d0464
+
+	measure 'p99 Decision ms' = PERCENTILEX.INC ( payment_decisions, payment_decisions[latency_ms], 0.99 )
+		formatString: 0.0
+		lineageTag: a48f2d8a-6ea0-5c3b-9875-b1d517a12e8c
+
+	column payment_id
+		dataType: string
+		lineageTag: 48780409-14b4-5171-a487-c062c9955490
+		summarizeBy: none
+		sourceColumn: payment_id
+
+		annotation SummarizationSetBy = User
+
+	column event_ts
+		dataType: dateTime
+		formatString: yyyy-mm-dd hh:nn:ss
+		lineageTag: 7119d241-c4d0-5ce1-8796-a17b47e0ae87
+		summarizeBy: none
+		sourceColumn: event_ts
+
+		annotation SummarizationSetBy = User
+
+	column minute
+		dataType: dateTime
+		formatString: hh:nn
+		lineageTag: add0355b-452c-5a00-98f5-aab791572926
+		summarizeBy: none
+		sourceColumn: minute
+
+		annotation SummarizationSetBy = User
+
+	column type
+		dataType: string
+		lineageTag: 0e70a1fc-c10e-5e23-9d90-ff43b2c58541
+		summarizeBy: none
+		sourceColumn: type
+
+		annotation SummarizationSetBy = User
+
+	column amount
+		dataType: double
+		formatString: #,0
+		lineageTag: 5505ab9d-08a0-543c-8cd7-c580500300bd
+		summarizeBy: none
+		sourceColumn: amount
+
+		annotation SummarizationSetBy = User
+
+	column model_version
+		dataType: string
+		lineageTag: 693429ae-6dd1-5219-bae1-43eadacfd8f2
+		summarizeBy: none
+		sourceColumn: model_version
+
+		annotation SummarizationSetBy = User
+
+	column score
+		dataType: double
+		formatString: 0.0000
+		lineageTag: 0a8b025a-bb89-51db-a377-20b0dcde730a
+		summarizeBy: none
+		sourceColumn: score
+
+		annotation SummarizationSetBy = User
+
+	column decision
+		dataType: string
+		lineageTag: 5fe0b0f1-70e7-567c-91f5-4d996c75db74
+		summarizeBy: none
+		sourceColumn: decision
+
+		annotation SummarizationSetBy = User
+
+	column latency_ms
+		dataType: double
+		lineageTag: 569cfb84-4647-5949-848d-bac825f5bf70
+		summarizeBy: none
+		sourceColumn: latency_ms
+
+		annotation SummarizationSetBy = User
+
+	column is_fraud
+		dataType: boolean
+		lineageTag: 88de0bea-b697-5617-b661-008f9e2a057b
+		summarizeBy: none
+		sourceColumn: is_fraud
+
+		annotation SummarizationSetBy = User
+
+	column typology
+		dataType: string
+		lineageTag: d63cd645-e774-529a-83cb-dfebf2de84da
+		summarizeBy: none
+		sourceColumn: typology
+
+		annotation SummarizationSetBy = User
+
+	partition payment_decisions = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents("https://raw.githubusercontent.com/Khoro2001/realtime-fraud-detection-platform/main/data/payment_decisions.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"payment_id", "event_ts", "minute", "type", "amount", "model_version", "score", "decision", "latency_ms", "is_fraud", "typology"}, MissingField.UseNull),
+				    Blanks = Table.ReplaceValue(Selected, "", null, Replacer.ReplaceValue, Table.ColumnNames(Selected)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"payment_id", type text}, {"event_ts", type datetimezone}, {"minute", type datetimezone}, {"type", type text}, {"amount", type number}, {"model_version", type text}, {"score", type number}, {"decision", type text}, {"latency_ms", type number}, {"is_fraud", type logical}, {"typology", type text}}, "en-US")
+				in
+				    Typed
+

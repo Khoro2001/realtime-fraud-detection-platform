@@ -1,0 +1,92 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "colMinute",
+  "position": {
+    "x": 20,
+    "y": 96,
+    "z": 7000,
+    "width": 1240,
+    "height": 300,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "clusteredColumnChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fraud_by_minute"
+                    }
+                  },
+                  "Property": "minute"
+                }
+              },
+              "queryRef": "fraud_by_minute.minute",
+              "nativeQueryRef": "minute"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fraud_by_minute"
+                    }
+                  },
+                  "Property": "Value Caught"
+                }
+              },
+              "queryRef": "fraud_by_minute.Value Caught",
+              "nativeQueryRef": "Value Caught"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "fraud_by_minute"
+                    }
+                  },
+                  "Property": "Value Missed"
+                }
+              },
+              "queryRef": "fraud_by_minute.Value Missed",
+              "nativeQueryRef": "Value Missed"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Fraud value caught and missed, per minute'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

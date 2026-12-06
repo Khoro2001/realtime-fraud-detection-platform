@@ -1,0 +1,78 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "barType",
+  "position": {
+    "x": 650,
+    "y": 412,
+    "z": 9000,
+    "width": 610,
+    "height": 288,
+    "tabOrder": 9000
+  },
+  "visual": {
+    "visualType": "clusteredBarChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "payment_decisions"
+                    }
+                  },
+                  "Property": "type"
+                }
+              },
+              "queryRef": "payment_decisions.type",
+              "nativeQueryRef": "type"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "payment_decisions"
+                    }
+                  },
+                  "Property": "Fraud Value Missed"
+                }
+              },
+              "queryRef": "payment_decisions.Fraud Value Missed",
+              "nativeQueryRef": "Fraud Value Missed"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Fraud value missed, by payment type'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,72 @@
+table latency_by_minute
+	lineageTag: e0795e45-e426-5d2b-826f-766d38fcbaa9
+
+	measure 'p50 ms' = AVERAGE ( latency_by_minute[p50_ms] )
+		formatString: 0.0
+		lineageTag: d685bbe4-4fca-5967-8423-25a13151deff
+
+	measure 'p99 ms' = AVERAGE ( latency_by_minute[p99_ms] )
+		formatString: 0.0
+		lineageTag: 6e475222-fb13-5df9-991a-7f5ed7a59e56
+
+	column minute
+		dataType: dateTime
+		formatString: hh:nn
+		lineageTag: 5e1f90c0-9cd2-58df-9dd4-0dc592d9901d
+		summarizeBy: none
+		sourceColumn: minute
+
+		annotation SummarizationSetBy = User
+
+	column payments
+		dataType: int64
+		lineageTag: df6f51b0-2363-5c41-ba6e-5ec710aa861a
+		summarizeBy: none
+		sourceColumn: payments
+
+		annotation SummarizationSetBy = User
+
+	column p50_ms
+		dataType: double
+		lineageTag: 111d4604-ed5f-5494-bb2c-d22e1e717001
+		summarizeBy: none
+		sourceColumn: p50_ms
+
+		annotation SummarizationSetBy = User
+
+	column p95_ms
+		dataType: double
+		lineageTag: 8fad335f-d24e-5cba-b742-f25c939a4565
+		summarizeBy: none
+		sourceColumn: p95_ms
+
+		annotation SummarizationSetBy = User
+
+	column p99_ms
+		dataType: double
+		lineageTag: 390d8004-24be-5b2f-84dc-a302c4e2e01c
+		summarizeBy: none
+		sourceColumn: p99_ms
+
+		annotation SummarizationSetBy = User
+
+	column model_p99_ms
+		dataType: double
+		lineageTag: 9d63f498-25f4-579a-93b0-0dcb551d8c81
+		summarizeBy: none
+		sourceColumn: model_p99_ms
+
+		annotation SummarizationSetBy = User
+
+	partition latency_by_minute = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(Web.Contents("https://raw.githubusercontent.com/Khoro2001/realtime-fraud-detection-platform/main/data/latency_by_minute.csv"), [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+				    Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars = true]),
+				    Selected = Table.SelectColumns(Promoted, {"minute", "payments", "p50_ms", "p95_ms", "p99_ms", "model_p99_ms"}, MissingField.UseNull),
+				    Blanks = Table.ReplaceValue(Selected, "", null, Replacer.ReplaceValue, Table.ColumnNames(Selected)),
+				    Typed = Table.TransformColumnTypes(Blanks, {{"minute", type datetimezone}, {"payments", Int64.Type}, {"p50_ms", type number}, {"p95_ms", type number}, {"p99_ms", type number}, {"model_p99_ms", type number}}, "en-US")
+				in
+				    Typed
+

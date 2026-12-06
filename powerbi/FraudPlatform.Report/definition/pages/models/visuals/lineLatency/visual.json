@@ -1,0 +1,92 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/1.0.0/schema.json",
+  "name": "lineLatency",
+  "position": {
+    "x": 20,
+    "y": 372,
+    "z": 2000,
+    "width": 1240,
+    "height": 328,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "lineChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "latency_by_minute"
+                    }
+                  },
+                  "Property": "minute"
+                }
+              },
+              "queryRef": "latency_by_minute.minute",
+              "nativeQueryRef": "minute"
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "latency_by_minute"
+                    }
+                  },
+                  "Property": "p50 ms"
+                }
+              },
+              "queryRef": "latency_by_minute.p50 ms",
+              "nativeQueryRef": "p50 ms"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "latency_by_minute"
+                    }
+                  },
+                  "Property": "p99 ms"
+                }
+              },
+              "queryRef": "latency_by_minute.p99 ms",
+              "nativeQueryRef": "p99 ms"
+            }
+          ]
+        }
+      }
+    },
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Time to decision per minute (ms)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
