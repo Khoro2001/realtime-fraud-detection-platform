@@ -101,7 +101,7 @@ jobs:
           done
       - name: Apply the self-healing platform's admission policies
         run: |
-          ref=$(grep -A2 'variable "platform_ref"' infra/terraform/variables.tf | grep default | cut -d'"' -f2)
+          ref=$(grep -o 'self-healing-store-platform.git//infra/terraform?ref=[0-9a-f]*' infra/terraform/main.tf | cut -d= -f2)
           curl -sSfL https://raw.githubusercontent.com/Khoro2001/self-healing-store-platform/$ref/k8s/policies/admission-policies.yaml \
             | grep -v '^#' | kubectl apply -f -
       - name: Create the gate branch that Argo CD will follow

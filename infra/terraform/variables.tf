@@ -3,12 +3,6 @@ variable "cluster_name" {
   default = "fraud-platform"
 }
 
-# Commit of the self-healing platform module, pinned so every build gets the same platform
-variable "platform_ref" {
-  type    = string
-  default = "cc3eaab2142d374abe98183c2b4a0507b8f4b13b"
-}
-
 variable "platform_chart_versions" {
   type = map(string)
   default = {
