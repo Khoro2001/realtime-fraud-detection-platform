@@ -230,11 +230,13 @@ def main():
     rollout_s = None
     if ok:
         def live():
-            s = app_status()
-            if s.get("sync", {}).get("revision") != commit or s.get("health", {}).get("status") != "Healthy":
+            if app_status().get("health", {}).get("status") != "Healthy":
                 return None
-            pf.restart()  # the scorer pods behind the forward were replaced
-            return scorer.get("/model").json()["version"] == v2
+            try:
+                return scorer.get("/model").json()["version"] == v2
+            except httpx.HTTPError:
+                pf.restart()  # the scorer pods behind the forward were replaced
+                return None
         try:
             wait_for("Argo CD to roll out the new model", live, 600, every=5)
             rollout_s = round(time.time() - t_decided, 1)

@@ -20,8 +20,8 @@ spec:
             - { name: RATE_PER_S, value: "60" }
             - { name: BACKFILL_S, value: "600" }
             - { name: CONTROL_TOKEN, valueFrom: { secretKeyRef: { name: fraud-secrets, key: control-token } } }
-          readinessProbe: { httpGet: { path: /health, port: 8000 }, periodSeconds: 5 }
-          livenessProbe: { httpGet: { path: /health, port: 8000 }, initialDelaySeconds: 20, periodSeconds: 15 }
+          readinessProbe: { httpGet: { path: /health, port: 8000 }, periodSeconds: 5, timeoutSeconds: 3 }
+          livenessProbe: { httpGet: { path: /health, port: 8000 }, initialDelaySeconds: 20, periodSeconds: 15, timeoutSeconds: 3, failureThreshold: 4 }
           resources:
             requests: { cpu: 200m, memory: 384Mi }
             limits: { cpu: "1", memory: 768Mi }
@@ -57,8 +57,8 @@ spec:
             - { name: KAFKA_BOOTSTRAP, value: "kafka.fraud.svc.cluster.local:9092" }
             - { name: PGHOST, value: warehouse.fraud.svc.cluster.local }
             - { name: PIPELINE_PASSWORD, valueFrom: { secretKeyRef: { name: fraud-secrets, key: pipeline-password } } }
-          readinessProbe: { httpGet: { path: /health, port: 8000 }, periodSeconds: 5 }
-          livenessProbe: { httpGet: { path: /health, port: 8000 }, initialDelaySeconds: 20, periodSeconds: 15 }
+          readinessProbe: { httpGet: { path: /health, port: 8000 }, periodSeconds: 5, timeoutSeconds: 3 }
+          livenessProbe: { httpGet: { path: /health, port: 8000 }, initialDelaySeconds: 20, periodSeconds: 15, timeoutSeconds: 3, failureThreshold: 4 }
           resources:
             requests: { cpu: 200m, memory: 256Mi }
             limits: { cpu: "1", memory: 512Mi }
@@ -97,8 +97,8 @@ spec:
             - { name: PIPELINE_PASSWORD, valueFrom: { secretKeyRef: { name: fraud-secrets, key: pipeline-password } } }
             - { name: REDIS_URL, value: "redis://redis.fraud.svc.cluster.local:6379/0" }
             - { name: SCORER_URL, value: "http://scorer.fraud.svc.cluster.local:8000" }
-          readinessProbe: { httpGet: { path: /, port: 9100 }, periodSeconds: 5 }
-          livenessProbe: { httpGet: { path: /, port: 9100 }, initialDelaySeconds: 30, periodSeconds: 15 }
+          readinessProbe: { httpGet: { path: /, port: 9100 }, periodSeconds: 5, timeoutSeconds: 5 }
+          livenessProbe: { httpGet: { path: /, port: 9100 }, initialDelaySeconds: 30, periodSeconds: 15, timeoutSeconds: 5, failureThreshold: 6 }
           resources:
             requests: { cpu: 200m, memory: 192Mi }
             limits: { cpu: "1", memory: 384Mi }
@@ -126,8 +126,8 @@ spec:
             - { name: KAFKA_BOOTSTRAP, value: "kafka.fraud.svc.cluster.local:9092" }
             - { name: PGHOST, value: warehouse.fraud.svc.cluster.local }
             - { name: PIPELINE_PASSWORD, valueFrom: { secretKeyRef: { name: fraud-secrets, key: pipeline-password } } }
-          readinessProbe: { httpGet: { path: /, port: 9100 }, periodSeconds: 5 }
-          livenessProbe: { httpGet: { path: /, port: 9100 }, initialDelaySeconds: 30, periodSeconds: 15 }
+          readinessProbe: { httpGet: { path: /, port: 9100 }, periodSeconds: 5, timeoutSeconds: 5 }
+          livenessProbe: { httpGet: { path: /, port: 9100 }, initialDelaySeconds: 30, periodSeconds: 15, timeoutSeconds: 5, failureThreshold: 6 }
           resources:
             requests: { cpu: 100m, memory: 192Mi }
             limits: { cpu: "500m", memory: 384Mi }
@@ -158,8 +158,8 @@ spec:
             - { name: PIPELINE_PASSWORD, valueFrom: { secretKeyRef: { name: fraud-secrets, key: pipeline-password } } }
             - { name: SCORER_URL, value: "http://scorer.fraud.svc.cluster.local:8000" }
             - { name: NAMESPACE, valueFrom: { fieldRef: { fieldPath: metadata.namespace } } }
-          readinessProbe: { httpGet: { path: /, port: 9100 }, periodSeconds: 5 }
-          livenessProbe: { httpGet: { path: /, port: 9100 }, initialDelaySeconds: 30, periodSeconds: 15 }
+          readinessProbe: { httpGet: { path: /, port: 9100 }, periodSeconds: 5, timeoutSeconds: 5 }
+          livenessProbe: { httpGet: { path: /, port: 9100 }, initialDelaySeconds: 30, periodSeconds: 15, timeoutSeconds: 5, failureThreshold: 6 }
           resources:
             requests: { cpu: 100m, memory: 192Mi }
             limits: { cpu: "500m", memory: 384Mi }
@@ -191,8 +191,8 @@ spec:
             - { name: ANALYST_PASSWORD, valueFrom: { secretKeyRef: { name: fraud-secrets, key: analyst-password } } }
             - { name: ANTHROPIC_API_KEY, valueFrom: { secretKeyRef: { name: fraud-secrets, key: anthropic-api-key, optional: true } } }
             - { name: SCORER_URL, value: "http://scorer.fraud.svc.cluster.local:8000" }
-          readinessProbe: { httpGet: { path: /health, port: 8000 }, periodSeconds: 5 }
-          livenessProbe: { httpGet: { path: /health, port: 8000 }, initialDelaySeconds: 20, periodSeconds: 15 }
+          readinessProbe: { httpGet: { path: /health, port: 8000 }, periodSeconds: 5, timeoutSeconds: 3 }
+          livenessProbe: { httpGet: { path: /health, port: 8000 }, initialDelaySeconds: 20, periodSeconds: 15, timeoutSeconds: 3, failureThreshold: 4 }
           resources:
             requests: { cpu: 100m, memory: 192Mi }
             limits: { cpu: "500m", memory: 384Mi }

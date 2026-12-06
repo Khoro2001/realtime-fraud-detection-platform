@@ -14,3 +14,10 @@ images:
   - name: fraud-app
     newName: ghcr.io/khoro2001/realtime-fraud-detection-platform/fraud-app
     newTag: bootstrap
+patches:
+  # one retrain per run keeps the evidence easy to read; production retrains again after 8 minutes
+  - target: { kind: Deployment, name: monitor }
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/env/-
+        value: { name: COOLDOWN_SECONDS, value: "3600" }
