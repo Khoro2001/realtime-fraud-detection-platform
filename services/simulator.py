@@ -59,8 +59,21 @@ def loop():
             _emit(prod, p, True)
             prod.poll(0)
     prod.flush()
+    runtime.log.info("history replayed: %d payments; waiting for the processors to work through it", state["produced"])
+    # Live traffic starts once the replayed history is in the warehouse, so live payments never queue behind it.
+    try:
+        conn = runtime.connect()
+        deadline = time.time() + 900
+        while time.time() < deadline:
+            if conn.execute("SELECT count(*) FROM ml.scores").fetchone()[0] >= state["produced"] * 0.99:
+                break
+            time.sleep(2)
+    except Exception as e:  # never block the stream on the check itself
+        runtime.log.warning("could not check the backlog: %s", e)
+    with lock:
+        sim.now = max(sim.now, time.time())  # resume on the wall clock without a burst of catch-up payments
     state["backfill_done"] = True
-    runtime.log.info("backfill done: %d payments", state["produced"])
+    runtime.log.info("streaming live")
     while True:
         time.sleep(0.1)
         with lock:
