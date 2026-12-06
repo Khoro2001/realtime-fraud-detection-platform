@@ -53,7 +53,9 @@ def consumer(group: str, topics: list[str]):
     c = Consumer({"bootstrap.servers": KAFKA, "group.id": group, "auto.offset.reset": "earliest",
                   "enable.auto.commit": False, "max.poll.interval.ms": 300000,
                   # a crashed replica's partitions move to the survivors within seconds
-                  "session.timeout.ms": 6000, "heartbeat.interval.ms": 2000})
+                  "session.timeout.ms": 6000, "heartbeat.interval.ms": 2000,
+                  # incremental rebalancing: surviving replicas keep their partitions while one is replaced
+                  "partition.assignment.strategy": "cooperative-sticky"})
     c.subscribe(topics)
     return c
 
