@@ -1,0 +1,6 @@
+event_ts,kind,detail
+2026-12-06T02:09:40.967135+00:00,model_live,"{""version"": ""v1-baseline"", ""previous"": null}"
+2026-12-06T02:16:13.968433+00:00,fraud_pattern_change,"{""name"": ""new mule-network pattern"", ""typologies"": {""mule_network"": 0.6, ""account_takeover"": 0.4}}"
+2026-12-06T02:18:43.469537+00:00,retrain_started,"{""job"": ""trainer-1796523523"", ""reason"": ""recall 0.72 vs 1.00 at validation on 109 confirmed frauds"", ""model_version"": ""v1-baseline""}"
+2026-12-06T02:18:52.134863+00:00,model_promoted,"{""reason"": ""PR-AUC 0.855 -> 0.911, recall 0.86 -> 0.94"", ""version"": ""v2-202612060218"", ""previous"": ""v1-baseline"", ""git_commit"": ""238c9a0505e435c360592a1adcd8cb8375df9a4c""}"
+2026-12-06T02:19:43.742547+00:00,model_live,"{""version"": ""v2-202612060218"", ""previous"": ""v1-baseline""}"

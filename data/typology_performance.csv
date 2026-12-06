@@ -1,0 +1,5 @@
+model_version,typology,fraud_payments,caught,recall,fraud_value,value_missed
+v1-baseline,account_takeover,190,186,0.9789,48317087.73,367307.24
+v1-baseline,mule_network,165,22,0.1333,4516910.96,3709506.16
+v2-202612060218,account_takeover,42,42,1.0000,18234609.17,0
+v2-202612060218,mule_network,307,103,0.3355,6555619.10,4603246.26

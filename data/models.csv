@@ -1,0 +1,3 @@
+version,created_ts,status,reason,git_commit,pr_auc,recall,previous_pr_auc,previous_recall
+v1-baseline,2026-12-06T02:09:40.953480+00:00,retired,deployed from Git,,0.9982,1.0,,
+v2-202612060218,2026-12-06T02:18:52.120923+00:00,champion,"PR-AUC 0.855 -> 0.911, recall 0.86 -> 0.94",238c9a0505e435c360592a1adcd8cb8375df9a4c,0.9106,0.9444,0.8546,0.8611
