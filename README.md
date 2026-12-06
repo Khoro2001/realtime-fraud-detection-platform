@@ -14,9 +14,7 @@ The business problem: fraud teams lose money twice. A model that was good last m
 
 On every change and weekly, GitHub Actions builds the whole platform on a fresh Kubernetes cluster and hands it to Argo CD. It then streams payments through it and plays out a real fraud story:
 
-{{RESULTS_TABLE}}
-
-{{RESULTS_TEXT}}
+The results of the latest run are on the [dashboard](https://khoro2001.github.io/realtime-fraud-detection-platform/).
 
 ---
 
