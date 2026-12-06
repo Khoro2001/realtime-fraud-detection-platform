@@ -38,7 +38,7 @@ Across the whole run, **90% of the value of confirmed fraud** was stopped for re
 ### What the run caught while this platform was being built
 1. **A type bug that only shows up live.** PostgreSQL returns epoch timestamps as `numeric`, and the trainer crashed on it. Drift had been detected correctly, but no model was ever promoted. A warehouse test now runs the whole trainer against a real database.
 2. **Retraining too early.** The first version retrained on the first sign of drift, when only about a minute of the new fraud had been confirmed, and the new model caught just 34% of it. Retraining now waits until the drop persists across three checks, and recent payments carry three times the weight. The new model catches about two-thirds.
-3. **Slow failover.** After the processor crash, Kafka's default 45-second session timeout and stop-the-world rebalancing left some payments waiting minutes. A 6-second timeout and cooperative rebalancing brought the worst case down to under 2 seconds.
+3. **Queues and slow failover.** At first, live payments queued behind the replayed history. Then, after the processor crash, Kafka's default 45-second session timeout and stop-the-world rebalancing left some payments waiting over 10 seconds. Live traffic now starts only once the history is processed, and a 6-second timeout with cooperative rebalancing brought the worst case down to under 2 seconds.
 4. **Liveness probes killing busy workers.** Under load the Python workers answered their health checks slowly, so Kubernetes kept restarting them. That caused rebalances and latency spikes. Probe timeouts now fit real behaviour.
 
 ---
