@@ -27,6 +27,7 @@ PARAMS = dict(objective="binary", learning_rate=0.08, num_leaves=15, min_data_in
 ROUNDS = 150
 ALERT_BUDGET = 0.02      # investigators can review 2% of payments
 BLOCK_PRECISION = 0.90
+RECENT_WEIGHT = 3.0
 
 
 @dataclass
@@ -126,7 +127,9 @@ def split(df: pd.DataFrame, recent_frac: float = 1 / 3, valid_frac: float = 0.4,
 def train(df: pd.DataFrame, version: str, trained_on: dict | None = None) -> tuple[Model, dict]:
     """Train, choose thresholds on held-out recent data, and report metrics on it."""
     tr, va = split(df)
-    ds = lgb.Dataset(tr[FEATURES].astype(float).to_numpy(), tr["is_fraud"].to_numpy(),
+    # recent payments count three times as much: fraud patterns move, and the newest data shows where to
+    weight = np.where(tr["event_ts"] >= df["event_ts"].quantile(2 / 3), RECENT_WEIGHT, 1.0)
+    ds = lgb.Dataset(tr[FEATURES].astype(float).to_numpy(), tr["is_fraud"].to_numpy(), weight=weight,
                      feature_name=FEATURES, free_raw_data=False)
     booster = lgb.train(PARAMS, ds, num_boost_round=ROUNDS)
     s = booster.predict(va[FEATURES].astype(float).to_numpy())

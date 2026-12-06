@@ -36,7 +36,7 @@ ROOT = Path(__file__).resolve().parent.parent
 EVIDENCE = ROOT / "evidence"
 DATA = ROOT / "data"
 PHASE_A_S = int(os.getenv("PHASE_A_S", "240"))
-PHASE_C_S = int(os.getenv("PHASE_C_S", "240"))
+PHASE_C_S = int(os.getenv("PHASE_C_S", "300"))
 DRIFT_TIMEOUT_S = int(os.getenv("DRIFT_TIMEOUT_S", "720"))
 CONTROL_TOKEN = os.environ["CONTROL_TOKEN"]
 PG_PASSWORD = os.environ["POSTGRES_PASSWORD"]
@@ -171,6 +171,7 @@ def main():
     wait_for("the processor to catch up with the backfill",
              lambda: q(conn, "SELECT count(*) FROM ml.scores")[0][0] >= produced * 0.98, 600)
     v1 = scorer.get("/model").json()["version"]
+    t_live = datetime.now(timezone.utc)
     mark("streaming_live", model=v1, backfilled_payments=produced)
 
     # 2-4. Baseline phase with a processor crash in the middle --------------------------------------
@@ -267,12 +268,17 @@ def main():
 
     perf = {r[0]: r for r in q(conn, "SELECT model_version, payments, fraud_payments, alert_rate, recall, precision, "
                                      "value_recall, false_positive_rate, p50_latency_ms, p99_latency_ms FROM mart.model_performance")}
+    # Measured once the processors have caught up with the replayed history (payments that arrived
+    # during the replay queue behind it, which says nothing about steady-state speed).
     lat = q(conn, """SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY latency_ms), percentile_cont(0.99) WITHIN GROUP (ORDER BY latency_ms),
-                            percentile_cont(0.99) WITHIN GROUP (ORDER BY model_latency_ms), count(*)
-                     FROM mart.payment_decisions""")[0]
+                            percentile_cont(0.99) WITHIN GROUP (ORDER BY model_latency_ms), count(*),
+                            percentile_cont(0.999) WITHIN GROUP (ORDER BY latency_ms)
+                     FROM mart.payment_decisions WHERE event_ts >= %s""", t_live)[0]
     check("Real-time decisions", lat[1] < 250 and lat[2] < 25,
-          f"{lat[3]:,} live payments; p50 {lat[0]:.0f} ms and p99 {lat[1]:.0f} ms from payment to stored decision; model p99 {lat[2]:.1f} ms",
-          "performance", p50_ms=round(lat[0], 1), p99_ms=round(lat[1], 1), model_p99_ms=round(lat[2], 2))
+          f"{lat[3]:,} live payments; p50 {lat[0]:.0f} ms and p99 {lat[1]:.0f} ms from payment to stored decision "
+          f"(including the processor crash); model p99 {lat[2]:.1f} ms",
+          "performance", p50_ms=round(lat[0], 1), p99_ms=round(lat[1], 1), model_p99_ms=round(lat[2], 2),
+          p999_ms=round(lat[4], 1))
 
     gap = q(conn, """SELECT coalesce(max(gap), 0) FROM (SELECT extract(epoch FROM scored_ts - lag(scored_ts) OVER (ORDER BY scored_ts)) AS gap
                      FROM ml.scores s JOIN raw.payments p USING (payment_id) WHERE NOT p.is_backfill) g""")[0][0]
@@ -352,7 +358,8 @@ def main():
         "events": events,
         "models": models,
         "analyst": answers,
-        "latency": {"p50_ms": round(lat[0], 1), "p99_ms": round(lat[1], 1), "model_p99_ms": round(lat[2], 2), "payments": lat[3]},
+        "latency": {"p50_ms": round(lat[0], 1), "p99_ms": round(lat[1], 1), "model_p99_ms": round(lat[2], 2), "payments": lat[3],
+                    "p999_ms": round(lat[4], 1), "measured_from": t_live.isoformat(timespec="seconds")},
         "model_performance": {k: dict(zip(["model_version", "payments", "fraud_payments", "alert_rate", "recall", "precision",
                                            "value_recall", "false_positive_rate", "p50_latency_ms", "p99_latency_ms"],
                                           [float(x) if hasattr(x, "as_integer_ratio") and not isinstance(x, int) else x for x in v]))

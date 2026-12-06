@@ -51,7 +51,9 @@ def producer():
 def consumer(group: str, topics: list[str]):
     from confluent_kafka import Consumer
     c = Consumer({"bootstrap.servers": KAFKA, "group.id": group, "auto.offset.reset": "earliest",
-                  "enable.auto.commit": False, "max.poll.interval.ms": 300000})
+                  "enable.auto.commit": False, "max.poll.interval.ms": 300000,
+                  # a crashed replica's partitions move to the survivors within seconds
+                  "session.timeout.ms": 6000, "heartbeat.interval.ms": 2000})
     c.subscribe(topics)
     return c
 

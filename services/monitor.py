@@ -25,6 +25,7 @@ WINDOW_S = float(os.getenv("WINDOW_SECONDS", "240"))
 MIN_FRAUDS = int(os.getenv("MIN_FRAUDS", "25"))
 RECALL_DROP = float(os.getenv("RECALL_DROP", "0.25"))
 COOLDOWN_S = float(os.getenv("COOLDOWN_SECONDS", "480"))
+SUSTAINED = int(os.getenv("SUSTAINED_CHECKS", "3"))  # drift must persist this many checks in a row
 
 g_recall = Gauge("fraud_model_recall", "Share of confirmed fraud the live model flagged (recent window)")
 g_precision = Gauge("fraud_model_precision", "Share of flagged payments that were fraud (recent window)")
@@ -77,6 +78,7 @@ def main():
     last_retrain = 0.0
     started = 0
     live_version, seen = None, set()
+    streak = 0
     while True:
         time.sleep(CHECK_S)
         try:
@@ -109,12 +111,16 @@ def main():
         if n_fraud < MIN_FRAUDS:
             action = "waiting for more confirmed fraud"
         elif recall is not None and recall < expected - RECALL_DROP:
-            if training_running(batch):
+            streak += 1
+            if streak < SUSTAINED:
+                action = f"drift suspected ({streak}/{SUSTAINED} checks)"
+            elif training_running(batch):
                 action = "drift: training already running"
             elif time.time() - last_retrain < COOLDOWN_S:
                 action = "drift: in cooldown"
             else:
-                reason = f"recall {recall:.2f} vs {expected:.2f} at validation on {n_fraud} confirmed frauds"
+                reason = (f"recall {recall:.2f} vs {expected:.2f} at validation on {n_fraud} confirmed frauds, "
+                          f"{SUSTAINED} checks in a row")
                 job = start_training(batch, reason)
                 last_retrain = time.time()
                 started += 1
@@ -122,6 +128,8 @@ def main():
                 action = f"drift: started {job}"
                 runtime.record_event(conn, "retrain_started", job=job, model_version=version, reason=reason)
                 runtime.log.warning("drift detected, %s", reason)
+        else:
+            streak = 0
         conn.execute(
             """INSERT INTO ml.drift_checks (model_version, window_payments, window_frauds, recall, precision,
                alert_rate, score_psi, action) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)""",

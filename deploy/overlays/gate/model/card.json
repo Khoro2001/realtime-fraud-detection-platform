@@ -22,8 +22,8 @@
     "orig_outflow_of_inflow_10m"
   ],
   "thresholds": {
-    "block": 0.0075,
-    "review": 0.00027
+    "block": 0.0081,
+    "review": 0.00017
   },
   "policy": {
     "alert_budget": 0.02,
@@ -38,38 +38,38 @@
     "source": "simulated history, PaySim fraud pattern only"
   },
   "validation": {
-    "payments": 14549,
-    "fraud_payments": 113,
-    "pr_auc": 0.9982,
-    "roc_auc": 1.0,
-    "recall": 1.0,
-    "precision": 0.3951,
-    "alert_rate": 0.0197,
-    "false_positive_rate": 0.01198,
-    "blocked_recall": 0.9912,
-    "value_recall": 1.0,
+    "payments": 14538,
+    "fraud_payments": 88,
+    "pr_auc": 0.9738,
+    "roc_auc": 0.996,
+    "recall": 0.9886,
+    "precision": 0.3074,
+    "alert_rate": 0.0195,
+    "false_positive_rate": 0.01356,
+    "blocked_recall": 0.9659,
+    "value_recall": 0.9987,
     "recall_by_typology": {
-      "account_takeover": 1.0
+      "account_takeover": 0.9886
     }
   },
   "top_features": [
-    "orig_outflow_of_inflow_10m",
     "dest_age_log",
+    "orig_age_log",
     "orig_tx_10m",
+    "orig_outflow_of_inflow_10m",
     "drain_ratio",
-    "secs_since_orig_last_log",
     "type_code"
   ],
   "score_deciles": [
-    2.46e-06,
-    2.97e-06,
-    3.55e-06,
-    4.37e-06,
-    5.6e-06,
-    7.83e-06,
-    1.163e-05,
-    1.789e-05,
-    3.65e-05
+    1.74e-06,
+    1.93e-06,
+    2.18e-06,
+    2.55e-06,
+    3.19e-06,
+    4.47e-06,
+    6.95e-06,
+    1.154e-05,
+    2.472e-05
   ],
-  "sha256": "b1b1087cae6ed8a3b43c2e2ef160a7c34de148de79e3643f65f4215a2b7850bb"
+  "sha256": "d3791481480477b8e6773065ca32643cc033ef729d419ecc73ad4c6f2288ab53"
 }
