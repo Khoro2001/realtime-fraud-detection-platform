@@ -14,7 +14,32 @@ The business problem: fraud teams lose money twice. A model that was good last m
 
 On every change and weekly, GitHub Actions builds the whole platform on a fresh Kubernetes cluster and hands it to Argo CD. It then streams payments through it and plays out a real fraud story:
 
-The results of the latest run are on the [dashboard](https://khoro2001.github.io/realtime-fraud-detection-platform/).
+| # | Check | Result in the run of 6 December 2026 |
+|---|---|---|
+| 1 | **Platform deployed from Git** | Argo CD synced the branch; every workload healthy |
+| 2 | **Real-time decisions** | 49,750 live payments; **p50 21 ms, p99 68 ms** from payment to stored decision; the model itself p99 **3.7 ms** |
+| 3 | **No payment lost through a crash** | A stream processor was killed mid-stream: 89,322 payments produced, every one stored and scored exactly once |
+| 4 | **Crash recovered within seconds** | Kafka moved the dead replica's partitions to the survivors; the longest wait was **1.8 s** |
+| 5 | **No gap in scoring** | Longest pause between two decisions across the crash and the model rollout: 0.2 s |
+| 6 | **First model catches the fraud it knows** | `v1-baseline` flagged **98%** of account-takeover payments |
+| 7 | **Drift detected without a human** | Fraudsters switched tactics; **192 s** later the monitor started retraining (recall 0.52 against 0.99 at validation, on 107 confirmed frauds, 3 checks in a row) |
+| 8 | **Better model promoted by a Git commit** | On the same held-out payments: PR-AUC **0.694 → 0.894**, recall 0.71 → 0.95. The trainer committed it as [`00000b7`](https://github.com/Khoro2001/realtime-fraud-detection-platform/commit/00000b725d34b74cbe45c6a0a8e9c2d78cb26d5b) |
+| 9 | **Argo CD rolled it out** | The new model was serving **28.5 s** after the commit |
+| 10 | **New model catches the new pattern** | Mule-network fraud flagged: **20% → 67%**; account takeover 98% → 100% |
+| 11 | **Investigators and customers protected** | False-alarm rate 0.78% → 1.37%, alert rate 2.7% |
+| 12 | **AI analyst answers in plain English** | 8 of 8 business questions answered with checked SQL |
+| 13 | **AI analyst refuses unsafe SQL** | 5 of 5 refused (`DROP`, raw tables, `pg_sleep`, stacked statements, the model registry) |
+| 14 | **Unsafe workloads refused** | A pod without resource limits was rejected by the self-healing platform's admission policy |
+
+Across the whole run, **90% of the value of confirmed fraud** was stopped for review or blocked. Every run's evidence is on the [dashboard](https://khoro2001.github.io/realtime-fraud-detection-platform/), and the raw results are in [`evidence/latest.json`](evidence/latest.json).
+
+**The trade-off, stated plainly.** Catching the new pattern cost some precision on genuine customers. The retrained model's alert rate was 2.7% against a 2% investigator budget, and its false-alarm rate rose from 0.78% to 1.37%. Alert precision still improved, from 41% to 51% of alerts being real fraud. The promotion rules allow this within limits: no more than 1.5× the champion's false-alarm rate plus half a point, and an alert rate within 25% of the budget on held-out data.
+
+### What the run caught while this platform was being built
+1. **A type bug that only shows up live.** PostgreSQL returns epoch timestamps as `numeric`, and the trainer crashed on it. Drift had been detected correctly, but no model was ever promoted. A warehouse test now runs the whole trainer against a real database.
+2. **Retraining too early.** The first version retrained on the first sign of drift, when only about a minute of the new fraud had been confirmed, and the new model caught just 34% of it. Retraining now waits until the drop persists across three checks, and recent payments carry three times the weight. The new model catches about two-thirds.
+3. **Slow failover.** After the processor crash, Kafka's default 45-second session timeout and stop-the-world rebalancing left some payments waiting minutes. A 6-second timeout and cooperative rebalancing brought the worst case down to under 2 seconds.
+4. **Liveness probes killing busy workers.** Under load the Python workers answered their health checks slowly, so Kubernetes kept restarting them. That caused rebalances and latency spikes. Probe timeouts now fit real behaviour.
 
 ---
 
