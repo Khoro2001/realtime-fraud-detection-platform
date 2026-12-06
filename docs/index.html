@@ -3,8 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com" data-theme>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin data-theme>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" data-theme>
 <title>Real-Time Fraud Platform | Live Evidence</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script id="chart-theme">if (window.Chart) { Chart.defaults.font.family = "'Inter Tight', system-ui, sans-serif"; Chart.defaults.color = "#9AA8BD"; Chart.defaults.borderColor = "rgba(160,180,210,.12)"; }</script>
 <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
 <style>
   :root { --ink:#14213D; --muted:#5B6472; --line:#E3E7ED; --bg:#F5F7FA; --card:#fff; --navy:#1F3A5F;
@@ -68,6 +72,25 @@
     .big, #pill { flex: none; min-width: auto; }
     .status, #verdict, .verdict { flex-wrap: wrap; }
   }
+</style>
+<style id="theme">
+  :root { --ink:#E6ECF5; --muted:#93A1B5; --line:#26324A; --bg:#0C1220; --card:#121A2C; --navy:#0C1220;
+          --old:#64748B; --new:#2DD4BF; --bad:#FF5C5C; --warn:#FBBF24; --accent:#7C9CFF; }
+  body { font-family:'Inter Tight', system-ui, sans-serif; background:radial-gradient(1200px 500px at 85% -10%, #1B2A55 0%, transparent 60%), #0C1220; color:var(--ink); }
+  header { background:transparent; padding:46px 40px 30px; border-bottom:1px solid #1E2A42; }
+  header h1 { font-weight:800; font-size:clamp(30px, 5vw, 56px); line-height:1.02; letter-spacing:-.03em; max-width:18ch; color:#F4F7FB; }
+  header p { color:#A9B6C9; font-size:15.5px; margin-top:14px; max-width:68ch; }
+  .card, .kpi { background:#121A2C; border:1px solid #223050; border-radius:10px; }
+  .kpi .v { font-family:'JetBrains Mono', monospace; font-weight:600; font-size:28px; color:#F4F7FB; letter-spacing:-.02em; }
+  .kpi .l, .kpi .n, .sub { color:#93A1B5; }
+  .card h2 { color:#F4F7FB; font-weight:700; letter-spacing:-.01em; }
+  .pass { background:rgba(45,212,191,.14); color:#5EEAD4; } .fail { background:rgba(255,92,92,.14); color:#FF8A8A; }
+  .pill { font-family:'JetBrains Mono', monospace; letter-spacing:.02em; }
+  th { color:#93A1B5; border-bottom-color:#26324A; } td { border-bottom-color:#1B2640; }
+  .tag { background:#1B2640; color:#A9B6C9; } .tag.champion { background:rgba(45,212,191,.14); color:#5EEAD4; } .tag.rejected { background:rgba(255,92,92,.14); color:#FF8A8A; }
+  .ok { color:#5EEAD4; } .no { color:#FF8A8A; }
+  a { color:#8FB0FF; } code { background:#1B2640; color:#CFE0FF; }
+  @media (max-width:760px) { header { padding:30px 18px 22px; } .kpi .v { font-size:23px; } }
 </style>
 </head>
 <body>
