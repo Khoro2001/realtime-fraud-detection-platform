@@ -1,6 +1,6 @@
 event_ts,kind,detail
-2026-12-06T03:39:17.127178+00:00,model_live,"{""version"": ""v1-baseline"", ""previous"": null}"
-2026-12-06T03:45:06.839849+00:00,fraud_pattern_change,"{""name"": ""new mule-network pattern"", ""typologies"": {""mule_network"": 0.6, ""account_takeover"": 0.4}}"
-2026-12-06T03:48:18.805438+00:00,retrain_started,"{""job"": ""trainer-1796528898"", ""reason"": ""recall 0.52 vs 0.99 at validation on 107 confirmed frauds, 3 checks in a row"", ""model_version"": ""v1-baseline""}"
-2026-12-06T03:48:25.902469+00:00,model_promoted,"{""reason"": ""PR-AUC 0.694 -> 0.894, recall 0.71 -> 0.95"", ""version"": ""v2-202612060348"", ""previous"": ""v1-baseline"", ""git_commit"": ""00000b725d34b74cbe45c6a0a8e9c2d78cb26d5b""}"
-2026-12-06T03:48:38.830141+00:00,model_live,"{""version"": ""v2-202612060348"", ""previous"": ""v1-baseline""}"
+2026-12-07T13:59:56.161348+00:00,model_live,"{""version"": ""v1-baseline"", ""previous"": null}"
+2026-12-07T14:06:04.853906+00:00,fraud_pattern_change,"{""name"": ""new mule-network pattern"", ""typologies"": {""mule_network"": 0.6, ""account_takeover"": 0.4}}"
+2026-12-07T14:09:38.221033+00:00,retrain_started,"{""job"": ""trainer-1796652578"", ""reason"": ""recall 0.50 vs 0.99 at validation on 115 confirmed frauds, 3 checks in a row"", ""model_version"": ""v1-baseline""}"
+2026-12-07T14:09:46.872215+00:00,model_promoted,"{""reason"": ""PR-AUC 0.588 -> 0.743, recall 0.58 -> 0.79"", ""version"": ""v2-202612071409"", ""previous"": ""v1-baseline"", ""git_commit"": ""a5b03918fb96c15ececb0e983d00f4b4af1acc2e""}"
+2026-12-07T14:10:18.374571+00:00,model_live,"{""version"": ""v2-202612071409"", ""previous"": ""v1-baseline""}"
