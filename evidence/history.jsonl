@@ -3,3 +3,4 @@
 {"started": "2026-12-06T03:03:47+00:00", "commit": "c2e4ffa39734", "passed": false, "duration_s": 1634, "checks_passed": 12, "checks": 14, "p99_ms": 8544.1, "promoted": "v2-202612060313"}
 {"started": "2026-12-06T03:38:39+00:00", "commit": "1d03f69bcd3f", "passed": true, "duration_s": 1026, "checks_passed": 14, "checks": 14, "p99_ms": 67.9, "promoted": "v2-202612060348"}
 {"started": "2026-12-07T13:59:17+00:00", "commit": "f6824e737144", "passed": false, "duration_s": 1195, "checks_passed": 12, "checks": 14, "p99_ms": 7988.5, "promoted": "v2-202612071409"}
+{"started": "2026-12-14T19:49:55+00:00", "commit": "3ed57d3e52f5", "passed": false, "duration_s": 1222, "checks_passed": 13, "checks": 14, "p99_ms": 4869.1, "promoted": "v2-202612142000"}
