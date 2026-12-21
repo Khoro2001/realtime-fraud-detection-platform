@@ -1,92 +1,92 @@
 {
-  "started": "2026-12-14T19:49:55+00:00",
-  "commit": "3ed57d3e52f5",
-  "branch": "gate/run-49376031677",
-  "finished": "2026-12-14T20:10:17+00:00",
-  "duration_s": 1222,
+  "started": "2026-12-21T11:02:34+00:00",
+  "commit": "fdd90d6e0b5a",
+  "branch": "gate/run-50785036688",
+  "finished": "2026-12-21T11:24:47+00:00",
+  "duration_s": 1333,
   "passed": false,
   "checks": [
     {
       "name": "Platform deployed from Git",
       "passed": true,
-      "detail": "Argo CD synced revision 3ed57d3 of gate/run-49376031677 and every workload is healthy",
+      "detail": "Argo CD synced revision fdd90d6 of gate/run-50785036688 and every workload is healthy",
       "group": "gitops",
-      "revision": "3ed57d3e52f575c9601d89279040f18d817555af"
+      "revision": "fdd90d6e0b5a551a663a2a1c2f8e14a52c636daf"
     },
     {
       "name": "Drift detected without a human",
       "passed": true,
-      "detail": "the monitor started retraining 212.0s after the new pattern appeared (recall 0.43 vs 0.99 at validation on 149 confirmed frauds, 3 checks in a row)",
+      "detail": "the monitor started retraining 222.0s after the new pattern appeared (recall 0.53 vs 0.99 at validation on 152 confirmed frauds, 3 checks in a row)",
       "group": "mlops",
-      "seconds": 212.0
+      "seconds": 222.0
     },
     {
       "name": "Better model promoted by a Git commit",
       "passed": true,
-      "detail": "v2-202612142000 promoted (PR-AUC 0.523 -> 0.860, recall 0.49 -> 0.89), committed as a22178a",
+      "detail": "v2-202612211112 promoted (PR-AUC 0.688 -> 0.886, recall 0.67 -> 0.93), committed as 4830190",
       "group": "mlops",
-      "version": "v2-202612142000",
-      "commit": "a22178a5d474f5467c76de9a2c5d59a811ae5c57"
+      "version": "v2-202612211112",
+      "commit": "4830190df71ea4e5edbcf2fda935c8ef2003a1a1"
     },
     {
       "name": "Argo CD rolled out the new model from Git",
       "passed": true,
-      "detail": "v2-202612142000 serving 146.4s after the commit",
+      "detail": "v2-202612211112 serving 288.8s after the commit",
       "group": "gitops",
-      "seconds": 146.4
+      "seconds": 288.8
     },
     {
       "name": "No payment lost or double-counted through a processor crash",
       "passed": true,
-      "detail": "97,865 produced, 98,144 stored and scored exactly once, despite killing processor-5b6465b474-5rkqq mid-stream",
+      "detail": "107,493 produced, 107,806 stored and scored exactly once, despite killing processor-85cbcf7c5b-7kg6g mid-stream",
       "group": "reliability",
-      "produced": 97865,
-      "stored": 98144
+      "produced": 107493,
+      "stored": 107806
     },
     {
       "name": "Real-time decisions",
       "passed": false,
-      "detail": "58,464 live payments; p50 36 ms and p99 4869 ms from payment to stored decision; model p99 7.2 ms",
+      "detail": "67,951 live payments; p50 35 ms and p99 7504 ms from payment to stored decision; model p99 4.0 ms",
       "group": "performance",
-      "p50_ms": 36.3,
-      "p99_ms": 4869.1,
-      "model_p99_ms": 7.16,
-      "p999_ms": 7912.7
+      "p50_ms": 35.4,
+      "p99_ms": 7504.2,
+      "model_p99_ms": 3.99,
+      "p999_ms": 17002.8
     },
     {
       "name": "Crash recovered within seconds",
       "passed": true,
-      "detail": "payments on the crashed processor's partitions waited at most 7.5s (323 payments slower than 250 ms) while Kafka moved them to the survivors",
+      "detail": "payments on the crashed processor's partitions waited at most 8.0s (275 payments slower than 250 ms) while Kafka moved them to the survivors",
       "group": "reliability",
-      "max_delay_s": 7.5,
-      "slow_payments": 323
+      "max_delay_s": 8.0,
+      "slow_payments": 275
     },
     {
       "name": "No gap in scoring during the crash and the model rollout",
       "passed": true,
-      "detail": "longest pause between two stored decisions: 0.3s",
+      "detail": "longest pause between two stored decisions: 2.1s",
       "group": "reliability",
-      "max_gap_s": 0.3
+      "max_gap_s": 2.1
     },
     {
       "name": "First model catches the fraud it knows",
       "passed": true,
       "detail": "v1-baseline flagged 99% of account-takeover payments",
       "group": "model",
-      "recall": 0.9937
+      "recall": 0.9939
     },
     {
       "name": "New model catches the new pattern",
       "passed": true,
-      "detail": "mule-network fraud flagged: 13% by v1-baseline -> 50% by v2-202612142000",
+      "detail": "mule-network fraud flagged: 19% by v1-baseline -> 61% by v2-202612211112",
       "group": "model",
-      "before": 0.1286,
-      "after": 0.497
+      "before": 0.1947,
+      "after": 0.6106
     },
     {
       "name": "Investigators and customers protected",
       "passed": true,
-      "detail": "false-alarm rate 0.75% -> 0.70%, alert rate 1.8% (budget 2%)",
+      "detail": "false-alarm rate 0.74% -> 0.96%, alert rate 2.3% (budget 2%)",
       "group": "model"
     },
     {
@@ -110,27 +110,27 @@
   ],
   "timeline": [
     {
-      "t": 50.7,
-      "ts": "2026-12-14T19:50:46+00:00",
+      "t": 50.6,
+      "ts": "2026-12-21T11:03:24+00:00",
       "event": "platform_live",
-      "revision": "3ed57d3"
+      "revision": "fdd90d6"
     },
     {
-      "t": 197.1,
-      "ts": "2026-12-14T19:53:12+00:00",
+      "t": 156.8,
+      "ts": "2026-12-21T11:05:11+00:00",
       "event": "streaming_live",
       "model": "v1-baseline",
-      "backfilled_payments": 36095
+      "backfilled_payments": 36202
     },
     {
-      "t": 317.3,
-      "ts": "2026-12-14T19:55:12+00:00",
+      "t": 277.0,
+      "ts": "2026-12-21T11:07:11+00:00",
       "event": "processor_killed",
-      "pod": "processor-5b6465b474-5rkqq"
+      "pod": "processor-85cbcf7c5b-7kg6g"
     },
     {
-      "t": 437.3,
-      "ts": "2026-12-14T19:57:12+00:00",
+      "t": 397.0,
+      "ts": "2026-12-21T11:09:11+00:00",
       "event": "fraud_pattern_changed",
       "typologies": {
         "account_takeover": 0.4,
@@ -138,36 +138,36 @@
       }
     },
     {
-      "t": 652.4,
-      "ts": "2026-12-14T20:00:47+00:00",
+      "t": 622.1,
+      "ts": "2026-12-21T11:12:56+00:00",
       "event": "retraining_started",
-      "reason": "recall 0.43 vs 0.99 at validation on 149 confirmed frauds, 3 checks in a row",
-      "after_s": 212.0
+      "reason": "recall 0.53 vs 0.99 at validation on 152 confirmed frauds, 3 checks in a row",
+      "after_s": 222.0
     },
     {
-      "t": 662.4,
-      "ts": "2026-12-14T20:00:57+00:00",
+      "t": 632.1,
+      "ts": "2026-12-21T11:13:06+00:00",
       "event": "model_committed_to_git",
-      "version": "v2-202612142000",
-      "commit": "a22178a",
-      "reason": "PR-AUC 0.523 -> 0.860, recall 0.49 -> 0.89"
+      "version": "v2-202612211112",
+      "commit": "4830190",
+      "reason": "PR-AUC 0.688 -> 0.886, recall 0.67 -> 0.93"
     },
     {
-      "t": 808.8,
-      "ts": "2026-12-14T20:03:24+00:00",
+      "t": 920.9,
+      "ts": "2026-12-21T11:17:55+00:00",
       "event": "new_model_live",
-      "version": "v2-202612142000",
-      "seconds_from_commit": 146.4
+      "version": "v2-202612211112",
+      "seconds_from_commit": 288.8
     },
     {
-      "t": 1111.8,
-      "ts": "2026-12-14T20:08:27+00:00",
+      "t": 1223.9,
+      "ts": "2026-12-21T11:22:58+00:00",
       "event": "measurement_done"
     }
   ],
   "events": [
     {
-      "ts": "2026-12-14T19:50:42+00:00",
+      "ts": "2026-12-21T11:03:10+00:00",
       "kind": "model_live",
       "detail": {
         "version": "v1-baseline",
@@ -175,7 +175,7 @@
       }
     },
     {
-      "ts": "2026-12-14T19:57:12+00:00",
+      "ts": "2026-12-21T11:09:11+00:00",
       "kind": "fraud_pattern_change",
       "detail": {
         "name": "new mule-network pattern",
@@ -186,29 +186,29 @@
       }
     },
     {
-      "ts": "2026-12-14T20:00:44+00:00",
+      "ts": "2026-12-21T11:12:53+00:00",
       "kind": "retrain_started",
       "detail": {
-        "job": "trainer-1797278444",
-        "reason": "recall 0.43 vs 0.99 at validation on 149 confirmed frauds, 3 checks in a row",
+        "job": "trainer-1797851573",
+        "reason": "recall 0.53 vs 0.99 at validation on 152 confirmed frauds, 3 checks in a row",
         "model_version": "v1-baseline"
       }
     },
     {
-      "ts": "2026-12-14T20:00:57+00:00",
+      "ts": "2026-12-21T11:13:03+00:00",
       "kind": "model_promoted",
       "detail": {
-        "reason": "PR-AUC 0.523 -> 0.860, recall 0.49 -> 0.89",
-        "version": "v2-202612142000",
+        "reason": "PR-AUC 0.688 -> 0.886, recall 0.67 -> 0.93",
+        "version": "v2-202612211112",
         "previous": "v1-baseline",
-        "git_commit": "a22178a5d474f5467c76de9a2c5d59a811ae5c57"
+        "git_commit": "4830190df71ea4e5edbcf2fda935c8ef2003a1a1"
       }
     },
     {
-      "ts": "2026-12-14T20:01:25+00:00",
+      "ts": "2026-12-21T11:13:33+00:00",
       "kind": "model_live",
       "detail": {
-        "version": "v2-202612142000",
+        "version": "v2-202612211112",
         "previous": "v1-baseline"
       }
     }
@@ -296,17 +296,17 @@
       }
     },
     {
-      "version": "v2-202612142000",
+      "version": "v2-202612211112",
       "status": "champion",
-      "reason": "PR-AUC 0.523 -> 0.860, recall 0.49 -> 0.89",
-      "git_commit": "a22178a5d474f5467c76de9a2c5d59a811ae5c57",
+      "reason": "PR-AUC 0.688 -> 0.886, recall 0.67 -> 0.93",
+      "git_commit": "4830190df71ea4e5edbcf2fda935c8ef2003a1a1",
       "card": {
         "policy": {
           "alert_budget": 0.02,
           "block_precision_target": 0.9
         },
-        "sha256": "d3f7b8774f090a698470bac8ae4974a35e738a1d4ac1554ef168c3abc5c1d62e",
-        "version": "v2-202612142000",
+        "sha256": "4883cb0b39b59acfeaf7429c6be19606a0e2f09d2b9023856a0e0d48b51e65d9",
+        "version": "v2-202612211112",
         "features": [
           "type_code",
           "amount_log",
@@ -329,74 +329,74 @@
         ],
         "algorithm": "LightGBM gradient-boosted trees",
         "promotion": {
-          "reason": "PR-AUC 0.523 -> 0.860, recall 0.49 -> 0.89",
+          "reason": "PR-AUC 0.688 -> 0.886, recall 0.67 -> 0.93",
           "decision": "promoted",
-          "training_seconds": 1.2,
+          "training_seconds": 1.5,
           "champion_on_same_data": {
-            "pr_auc": 0.5231,
-            "recall": 0.495,
-            "roc_auc": 0.8677,
-            "payments": 7804,
-            "precision": 0.4808,
-            "alert_rate": 0.0133,
-            "value_recall": 0.9354,
-            "blocked_recall": 0.4653,
-            "fraud_payments": 101,
+            "pr_auc": 0.6881,
+            "recall": 0.6703,
+            "roc_auc": 0.9196,
+            "payments": 7864,
+            "precision": 0.4959,
+            "alert_rate": 0.0156,
+            "value_recall": 0.949,
+            "blocked_recall": 0.6374,
+            "fraud_payments": 91,
             "recall_by_typology": {
-              "mule_network": 0.0727,
+              "mule_network": 0.1429,
               "account_takeover": 1.0
             },
-            "false_positive_rate": 0.00701
+            "false_positive_rate": 0.00798
           }
         },
         "thresholds": {
-          "block": 0.2488,
-          "review": 0.00258
+          "block": 0.0578,
+          "review": 0.00196
         },
         "validation": {
-          "pr_auc": 0.8601,
-          "recall": 0.8911,
-          "roc_auc": 0.9965,
-          "payments": 7804,
-          "precision": 0.5769,
-          "alert_rate": 0.02,
-          "value_recall": 0.9108,
-          "blocked_recall": 0.5743,
-          "fraud_payments": 101,
+          "pr_auc": 0.8859,
+          "recall": 0.9341,
+          "roc_auc": 0.9947,
+          "payments": 7864,
+          "precision": 0.5449,
+          "alert_rate": 0.0198,
+          "value_recall": 0.9301,
+          "blocked_recall": 0.7143,
+          "fraud_payments": 91,
           "recall_by_typology": {
-            "mule_network": 0.8182,
-            "account_takeover": 0.9783
+            "mule_network": 0.8571,
+            "account_takeover": 0.9821
           },
-          "false_positive_rate": 0.00857
+          "false_positive_rate": 0.00913
         },
         "top_features": [
           "dest_age_log",
           "orig_age_log",
-          "drain_ratio",
           "orig_outflow_of_inflow_10m",
+          "drain_ratio",
           "orig_tx_10m",
           "secs_since_orig_last_log"
         ],
         "score_deciles": [
-          4.66e-06,
-          6.15e-06,
-          8e-06,
-          1.036e-05,
-          1.37e-05,
-          1.897e-05,
-          2.737e-05,
-          4.354e-05,
-          9.137e-05
+          5.37e-06,
+          7.08e-06,
+          9.16e-06,
+          1.182e-05,
+          1.544e-05,
+          2.1e-05,
+          3.002e-05,
+          4.895e-05,
+          0.00010459
         ],
         "training_data": {
-          "to": "2026-12-14T20:00:13+00:00",
-          "from": "2026-12-14T19:40:04+00:00",
-          "payments": 58437,
+          "to": "2026-12-21T11:12:15+00:00",
+          "from": "2026-12-21T10:52:41+00:00",
+          "payments": 58925,
           "typologies": [
             "account_takeover",
             "mule_network"
           ],
-          "fraud_payments": 495,
+          "fraud_payments": 488,
           "previous_model": "v1-baseline"
         }
       }
@@ -407,7 +407,7 @@
       "question": "How much fraud did we catch by model version?",
       "engine": "semantic-planner",
       "sql": "SELECT model_version, COALESCE(SUM(amount) FILTER(WHERE is_fraud AND decision <> 'approve'), 0) AS fraud_value_caught FROM mart.payment_decisions GROUP BY model_version ORDER BY model_version LIMIT 200",
-      "answer": "Fraud value caught by model version: highest is v1-baseline at 49,083,781 across 2 groups.",
+      "answer": "Fraud value caught by model version: highest is v1-baseline at 47,002,853 across 2 groups.",
       "columns": [
         "model_version",
         "fraud_value_caught"
@@ -415,20 +415,20 @@
       "rows": [
         [
           "v1-baseline",
-          49083780.86
+          47002852.72
         ],
         [
-          "v2-202612142000",
-          29525081.34
+          "v2-202612211112",
+          35820345.52
         ]
       ],
-      "ms": 302.0
+      "ms": 285.5
     },
     {
       "question": "How much fraud did we miss by fraud pattern?",
       "engine": "semantic-planner",
       "sql": "SELECT typology, COALESCE(SUM(amount) FILTER(WHERE is_fraud AND decision = 'approve'), 0) AS fraud_value_missed FROM mart.payment_decisions GROUP BY typology ORDER BY typology LIMIT 200",
-      "answer": "Fraud value missed by typology: highest is mule_network at 10,900,829 across 4 groups.",
+      "answer": "Fraud value missed by typology: highest is mule_network at 9,877,372 across 4 groups.",
       "columns": [
         "typology",
         "fraud_value_missed"
@@ -436,7 +436,7 @@
       "rows": [
         [
           "account_takeover",
-          1308764.45
+          927854.5
         ],
         [
           "legit",
@@ -444,14 +444,14 @@
         ],
         [
           "mule_network",
-          10900828.61
+          9877372.25
         ],
         [
           "unknown",
           0.0
         ]
       ],
-      "ms": 364.6
+      "ms": 230.2
     },
     {
       "question": "What share of fraud does each model catch, by fraud pattern?",
@@ -467,7 +467,7 @@
         [
           "v1-baseline",
           "account_takeover",
-          0.9937
+          0.9939
         ],
         [
           "v1-baseline",
@@ -477,51 +477,51 @@
         [
           "v1-baseline",
           "mule_network",
-          0.1286
+          0.1947
         ],
         [
-          "v2-202612142000",
+          "v2-202612211112",
           "account_takeover",
-          0.9737
+          0.9806
         ],
         [
-          "v2-202612142000",
+          "v2-202612211112",
           "legit",
           null
         ],
         [
-          "v2-202612142000",
+          "v2-202612211112",
           "mule_network",
-          0.497
+          0.6112
         ],
         [
-          "v2-202612142000",
+          "v2-202612211112",
           "unknown",
           null
         ]
       ],
-      "ms": 361.5
+      "ms": 276.9
     },
     {
       "question": "How many good customers did we block?",
       "engine": "semantic-planner",
       "sql": "SELECT COUNT(*) FILTER(WHERE is_fraud = FALSE AND decision = 'block') AS customers_blocked FROM mart.payment_decisions LIMIT 200",
-      "answer": "The good customers blocked is 31.",
+      "answer": "The good customers blocked is 50.",
       "columns": [
         "customers_blocked"
       ],
       "rows": [
         [
-          31
+          50
         ]
       ],
-      "ms": 264.0
+      "ms": 228.2
     },
     {
       "question": "How many false alarms by model version?",
       "engine": "semantic-planner",
       "sql": "SELECT model_version, COUNT(*) FILTER(WHERE is_fraud = FALSE AND decision <> 'approve') AS false_alerts FROM mart.payment_decisions GROUP BY model_version ORDER BY model_version LIMIT 200",
-      "answer": "False alarms by model version: highest is v1-baseline at 219 across 2 groups.",
+      "answer": "False alarms by model version: highest is v2-202612211112 at 335 across 2 groups.",
       "columns": [
         "model_version",
         "false_alerts"
@@ -529,35 +529,35 @@
       "rows": [
         [
           "v1-baseline",
-          219
+          226
         ],
         [
-          "v2-202612142000",
-          185
+          "v2-202612211112",
+          335
         ]
       ],
-      "ms": 231.3
+      "ms": 266.4
     },
     {
       "question": "What is our p99 latency?",
       "engine": "semantic-planner",
       "sql": "SELECT ROUND(CAST(PERCENTILE_CONT(0.99) WITHIN GROUP (ORDER BY latency_ms) AS DECIMAL), 1) AS p99_latency FROM mart.payment_decisions LIMIT 200",
-      "answer": "The p99 decision time (ms) is 4,980.6 ms.",
+      "answer": "The p99 decision time (ms) is 7,440.4 ms.",
       "columns": [
         "p99_latency"
       ],
       "rows": [
         [
-          4980.6
+          7440.4
         ]
       ],
-      "ms": 136.3
+      "ms": 109.0
     },
     {
       "question": "When was the model retrained and why?",
       "engine": "semantic-planner",
       "sql": "SELECT version, created_ts, status, reason, git_commit, previous_pr_auc, pr_auc, previous_recall, recall FROM mart.models ORDER BY created_ts LIMIT 200",
-      "answer": "2 model(s) on record; v2-202612142000 is live. The last promotion (v2-202612142000) was committed to Git as a22178a: PR-AUC 0.523 -> 0.860, recall 0.49 -> 0.89.",
+      "answer": "2 model(s) on record; v2-202612211112 is live. The last promotion (v2-202612211112) was committed to Git as 4830190: PR-AUC 0.688 -> 0.886, recall 0.67 -> 0.93.",
       "columns": [
         "version",
         "created_ts",
@@ -572,7 +572,7 @@
       "rows": [
         [
           "v1-baseline",
-          "2026-12-14T19:50:42.014385+00:00",
+          "2026-12-21T11:03:10.865571+00:00",
           "retired",
           "deployed from Git",
           null,
@@ -582,24 +582,24 @@
           0.9886
         ],
         [
-          "v2-202612142000",
-          "2026-12-14T20:00:57.468495+00:00",
+          "v2-202612211112",
+          "2026-12-21T11:13:03.095163+00:00",
           "champion",
-          "PR-AUC 0.523 -> 0.860, recall 0.49 -> 0.89",
-          "a22178a5d474f5467c76de9a2c5d59a811ae5c57",
-          0.5231,
-          0.8601,
-          0.495,
-          0.8911
+          "PR-AUC 0.688 -> 0.886, recall 0.67 -> 0.93",
+          "4830190df71ea4e5edbcf2fda935c8ef2003a1a1",
+          0.6881,
+          0.8859,
+          0.6703,
+          0.9341
         ]
       ],
-      "ms": 2.2
+      "ms": 2.1
     },
     {
       "question": "Show me the 5 riskiest open alerts",
       "engine": "semantic-planner",
       "sql": "SELECT payment_id, event_ts, type, amount, score, decision, status FROM mart.alert_queue WHERE status = 'open' ORDER BY score DESC, amount DESC LIMIT 5",
-      "answer": "5 alerts, riskiest first. The top one is P0000097236 (TRANSFER of 65,024) with a risk score of 0.999.",
+      "answer": "5 alerts, riskiest first. The top one is P0000105905 (CASH_OUT of 364,257) with a risk score of 1.000.",
       "columns": [
         "payment_id",
         "event_ts",
@@ -611,58 +611,58 @@
       ],
       "rows": [
         [
-          "P0000097236",
-          "2026-12-14T20:09:57.255000+00:00",
+          "P0000105905",
+          "2026-12-21T11:24:11.977000+00:00",
+          "CASH_OUT",
+          364257.37,
+          1.0,
+          "block",
+          "open"
+        ],
+        [
+          "P0000106850",
+          "2026-12-21T11:24:27.140000+00:00",
+          "CASH_OUT",
+          677636.94,
+          0.9999,
+          "block",
+          "open"
+        ],
+        [
+          "P0000103618",
+          "2026-12-21T11:23:35.571000+00:00",
+          "CASH_OUT",
+          30170.25,
+          0.9998,
+          "block",
+          "open"
+        ],
+        [
+          "P0000105563",
+          "2026-12-21T11:24:06.949000+00:00",
           "TRANSFER",
-          65023.73,
-          0.9994,
+          677636.94,
+          0.9997,
           "block",
           "open"
         ],
         [
-          "P0000096183",
-          "2026-12-14T20:09:39.482000+00:00",
+          "P0000107551",
+          "2026-12-21T11:24:38.878000+00:00",
           "CASH_OUT",
-          367674.2,
-          0.9987,
-          "block",
-          "open"
-        ],
-        [
-          "P0000097043",
-          "2026-12-14T20:09:54.072000+00:00",
-          "CASH_OUT",
-          1214874.0,
-          0.9981,
-          "block",
-          "open"
-        ],
-        [
-          "P0000095867",
-          "2026-12-14T20:09:34.635000+00:00",
-          "CASH_OUT",
-          238001.38,
-          0.9952,
-          "block",
-          "open"
-        ],
-        [
-          "P0000096509",
-          "2026-12-14T20:09:44.693000+00:00",
-          "TRANSFER",
-          1214874.0,
-          0.9903,
+          32397.41,
+          0.9997,
           "block",
           "open"
         ]
       ],
-      "ms": 61.7
+      "ms": 80.3
     },
     {
-      "question": "Why was P0000085192 flagged?",
+      "question": "Why was P0000102048 flagged?",
       "engine": "semantic-planner",
-      "sql": "SELECT * FROM mart.alert_queue WHERE payment_id = 'P0000085192' LIMIT 200",
-      "answer": "P0000085192 was given a risk score of 1.000 and sent to block; status: confirmed fraud.",
+      "sql": "SELECT * FROM mart.alert_queue WHERE payment_id = 'P0000102048' LIMIT 200",
+      "answer": "P0000102048 was given a risk score of 1.000 and sent to block; status: confirmed fraud.",
       "columns": [
         "payment_id",
         "event_ts",
@@ -677,92 +677,92 @@
       ],
       "rows": [
         [
-          "P0000085192",
-          "2026-12-14T20:06:40.087000+00:00",
+          "P0000102048",
+          "2026-12-21T11:23:10.960000+00:00",
           "CASH_OUT",
-          661940.86,
-          "C8000214",
-          "A000055",
-          "v2-202612142000",
-          0.9999,
+          307737.96,
+          "C8000250",
+          "A000059",
+          "v2-202612211112",
+          1.0,
           "block",
           "confirmed fraud"
         ]
       ],
       "explanation": {
-        "score": 0.9999370403029397,
+        "score": 0.9999721321643944,
         "decision": "block",
-        "model_version": "v2-202612142000",
+        "model_version": "v2-202612211112",
         "reasons": [
-          {
-            "feature": "orig_age_log",
-            "value": 0.2351,
-            "impact": 3.7071
-          },
           {
             "feature": "orig_outflow_of_inflow_10m",
             "value": 1.0,
-            "impact": 3.596
+            "impact": 5.4073
           },
           {
-            "feature": "orig_tx_10m",
-            "value": 0.0,
-            "impact": 3.0048
+            "feature": "orig_age_log",
+            "value": 1.7673,
+            "impact": 3.3696
           },
           {
             "feature": "drain_ratio",
             "value": 1.0,
-            "impact": 2.7195
+            "impact": 3.1949
+          },
+          {
+            "feature": "orig_tx_10m",
+            "value": 0.0,
+            "impact": 2.0564
           },
           {
             "feature": "type_code",
             "value": 1.0,
-            "impact": 1.7667
+            "impact": 1.8104
           }
         ]
       },
-      "ms": 65.4
+      "ms": 51.9
     }
   ],
   "latency": {
-    "p50_ms": 36.3,
-    "p99_ms": 4869.1,
-    "model_p99_ms": 7.16,
-    "payments": 58464,
-    "p999_ms": 7912.7,
-    "measured_from": "2026-12-14T19:53:12+00:00",
-    "crash_max_delay_s": 7.5
+    "p50_ms": 35.4,
+    "p99_ms": 7504.2,
+    "model_p99_ms": 3.99,
+    "payments": 67951,
+    "p999_ms": 17002.8,
+    "measured_from": "2026-12-21T11:05:11+00:00",
+    "crash_max_delay_s": 8.0
   },
   "model_performance": {
     "v1-baseline": {
       "model_version": "v1-baseline",
-      "payments": 29760,
-      "fraud_payments": 399,
-      "alert_rate": 0.0137,
-      "recall": 0.4712,
-      "precision": 0.4619,
-      "value_recall": 0.9256,
-      "false_positive_rate": 0.00746,
-      "p50_latency_ms": 33.78,
-      "p99_latency_ms": 3334.51
+      "payments": 30828,
+      "fraud_payments": 355,
+      "alert_rate": 0.0139,
+      "recall": 0.5662,
+      "precision": 0.4707,
+      "value_recall": 0.9145,
+      "false_positive_rate": 0.00742,
+      "p50_latency_ms": 33.18,
+      "p99_latency_ms": 8920.22
     },
-    "v2-202612142000": {
-      "model_version": "v2-202612142000",
-      "payments": 32479,
-      "fraud_payments": 577,
-      "alert_rate": 0.018,
-      "recall": 0.5598,
-      "precision": 0.6358,
-      "value_recall": 0.7813,
-      "false_positive_rate": 0.00698,
-      "p50_latency_ms": 39.52,
-      "p99_latency_ms": 5541.03
+    "v2-202612211112": {
+      "model_version": "v2-202612211112",
+      "payments": 41073,
+      "fraud_payments": 763,
+      "alert_rate": 0.0231,
+      "recall": 0.6606,
+      "precision": 0.6014,
+      "value_recall": 0.8482,
+      "false_positive_rate": 0.00961,
+      "p50_latency_ms": 36.17,
+      "p99_latency_ms": 6468.04
     }
   },
   "promotion": {
-    "version": "v2-202612142000",
-    "commit": "a22178a5d474f5467c76de9a2c5d59a811ae5c57",
-    "detect_s": 212.0,
-    "rollout_s": 146.4
+    "version": "v2-202612211112",
+    "commit": "4830190df71ea4e5edbcf2fda935c8ef2003a1a1",
+    "detect_s": 222.0,
+    "rollout_s": 288.8
   }
 }
